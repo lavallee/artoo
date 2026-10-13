@@ -194,6 +194,12 @@ def render(m: Manifest) -> str:
         "render is checked. The receipt stays in `work/reviews.jsonl`. Where Dirk "
         "indexes this repo, use its existing private reader route for review; "
         "a route or green check is not publication approval. See `artoo docs review`.",
+        "## Shared saved data\n\n"
+        "Read `artoo docs serve`: opt in with `[state]` "
+        "`collections = [\"feedback\"]` and use artifact-relative ArtooStore. "
+        "Load before editing; explicitly compare browser imports; preserve pending edits. "
+        "Disk saves do not commit Git. Test second-session persistence, conflicts, and "
+        "interrupted saves. Keep state private; deployment/auth changes require separate review.",
         "## Check it\n\n"
         "Run `artoo build .` after edits. It refreshes generated content and "
         "data, applies the publish firewall, and checks local links, assets, markup, "
