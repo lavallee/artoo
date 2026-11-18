@@ -823,7 +823,7 @@ to the world, with no configuration.
 ## Seeing it before you publish
 
 ```bash
-artoo status <artifact>    # lists what would be withheld
+artoo status <artifact>    # lists files withheld from ordinary site staging
 artoo deploy <artifact> --dry-run
 ```
 
@@ -831,7 +831,18 @@ artoo deploy <artifact> --dry-run
 *that* to the adapter. An adapter never sees the artifact directory, so it
 cannot publish something the firewall declined.
 
-## The one deliberate opening
+## Cloudflare Pages control files
+
+For a Pages site published by the command adapter, set
+`cloudflare_pages_controls = true` under `[deploy.command]`. During deployment
+staging, Artoo then requires ordinary root-level `site/_headers` and
+`site/_redirects` files and copies their exact bytes. Missing or symlinked
+controls fail deployment. Nested copies stay private. Private review and
+local serve use their usual filters. Use `artoo deploy <artifact> --dry-run`
+to exercise the deployment package. The command adapter prints its planned
+command in a dry run and executes it only in a real release.
+
+## Opt-in research provenance
 
 A private flip notebook is not projected into `site/data/provenance.json`
 unless the manifest opts in:

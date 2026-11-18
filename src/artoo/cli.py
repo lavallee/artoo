@@ -582,7 +582,10 @@ def deploy_cmd(path: Path | None, dry_run: bool, skip_build: bool, allow_doctor_
 
     with tempfile.TemporaryDirectory(prefix="artoo-deploy-") as tmp:
         staged = Path(tmp) / "site"
-        staged_files = firewall.stage(m, staged)
+        try:
+            staged_files = firewall.stage_deployment(m, staged)
+        except ValueError as exc:
+            raise click.ClickException(str(exc)) from exc
         click.echo(f"staged {len(staged_files)} file(s) through the firewall")
         ctx = deploy_mod.DeployContext(
             manifest=m, staged=staged, config=m.deploy_config, dry_run=dry_run

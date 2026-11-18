@@ -48,3 +48,38 @@ def test_withheld_lists_denied_files(artifact):
     (artifact.site_dir / "notes.md").write_text("x")
     held = firewall.withheld(artifact.site_dir)
     assert Path("notes.md") in held
+
+
+def test_cloudflare_deployment_controls_are_explicit_and_root_only(artifact):
+    site = artifact.site_dir
+    (site / "nested").mkdir()
+    for name in ("_redirects", "_headers"):
+        (site / name).write_text("control")
+        (site / "nested" / name).write_text("private")
+    (site / "_extra").write_text("private")
+    dest = artifact.dir / "stage"
+    artifact.deploy_target = "command"
+    assert Path("_headers") not in firewall.stage_deployment(artifact, dest)
+    artifact.deploy_config["cloudflare_pages_controls"] = True
+    staged = firewall.stage_deployment(artifact, dest)
+    assert {p.as_posix() for p in staged if "_" in p.name} == {"_headers", "_redirects"}
+    assert (dest / "_headers").read_text() == "control"
+    for name in ("_extra", "nested/_headers", "nested/_redirects"):
+        assert not (dest / name).exists()
+    artifact.deploy_target = "rsync"
+    assert Path("_headers") not in firewall.stage_deployment(artifact, dest)
+
+
+def test_cloudflare_deployment_requires_regular_controls(artifact):
+    import pytest
+
+    site = artifact.site_dir
+    dest = artifact.dir / "stage"
+    artifact.deploy_target = "command"
+    artifact.deploy_config["cloudflare_pages_controls"] = True
+    (site / "_headers").write_text("control")
+    with pytest.raises(ValueError, match="_redirects"):
+        firewall.stage_deployment(artifact, dest)
+    (site / "_redirects").symlink_to(site / "index.html")
+    with pytest.raises(ValueError, match="_redirects"):
+        firewall.stage_deployment(artifact, dest)

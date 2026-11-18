@@ -90,3 +90,18 @@ def stage(m: Manifest, dest: Path) -> list[Path]:
         shutil.copy2(site / rel, target)
         staged.append(rel)
     return staged
+
+
+def stage_deployment(m: Manifest, dest: Path) -> list[Path]:
+    """Stage a deploy payload, including an explicit Pages command's routing files."""
+    staged = stage(m, dest)
+    if m.deploy_target != "command" or m.deploy_config.get("cloudflare_pages_controls") is not True:
+        return staged
+
+    for name in ("_headers", "_redirects"):
+        source = m.site_dir / name
+        if source.is_symlink() or not source.is_file():
+            raise ValueError(f"Cloudflare Pages requires a regular root control file: {name}")
+        shutil.copy2(source, dest / name)
+        staged.append(Path(name))
+    return sorted(staged)
