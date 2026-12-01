@@ -474,6 +474,86 @@ def verify_cmd(
         raise SystemExit(1)
 
 
+@main.command(name="sign")
+@click.argument("path", type=click.Path(path_type=Path), required=False)
+@click.option("--verify", "verify_only", is_flag=True,
+              help="Validate the credentials recorded by the last sign; sign nothing.")
+@click.option("--into-site", is_flag=True,
+              help="Write each sidecar beside its asset in site/ (it publishes). "
+                   "Default: under work/c2pa/, which never publishes.")
+@click.option("--no-bundle", is_flag=True,
+              help="Skip the signed ZIP of the whole publishable site.")
+@click.option("--cert", type=click.Path(path_type=Path), default=None,
+              help="PEM certificate chain of a real signer (signer first, no root).")
+@click.option("--key", type=click.Path(path_type=Path), default=None,
+              help="PEM private key for --cert.")
+@click.option("--tsa", default="", help="RFC 3161 time-stamp authority URL.")
+@click.option("--allow-test-cert", is_flag=True,
+              help="Let --into-site publish sidecars signed with the local TEST credential.")
+@click.option("--json", "as_json", is_flag=True, help="Emit machine-readable JSON.")
+def sign_cmd(
+    path: Path | None,
+    verify_only: bool,
+    into_site: bool,
+    no_bundle: bool,
+    cert: Path | None,
+    key: Path | None,
+    tsa: str,
+    allow_test_cert: bool,
+    as_json: bool,
+):
+    """Sign publishable outputs with C2PA Content Credentials (opt-in, experimental).
+
+    HTML cannot carry a credential, so this signs every image, SVG, PDF, audio
+    and video file the firewall would publish (a detached .c2pa manifest each),
+    plus a deterministic ZIP of the whole publishable site. Each manifest states
+    AI involvement from [disclosure] in artifact.toml. Without --cert/--key it
+    uses a local TEST credential kept outside the repo, in
+    ~/.local/share/artoo-c2pa-test (or $ARTOO_C2PA_HOME), which validators report
+    as untrusted. Needs the `c2pa` extra.
+    """
+    from . import sign as sign_mod
+
+    m = _resolve(str(path) if path else None)
+    if (cert is None) != (key is None):
+        raise click.ClickException("--cert and --key go together; give both or neither")
+    try:
+        if verify_only:
+            result = sign_mod.verify(m)
+        else:
+            creds = sign_mod.load_credentials(cert, key) if cert and key else None
+            result = sign_mod.sign(
+                m,
+                creds,
+                into_site=into_site,
+                bundle=not no_bundle,
+                tsa_url=tsa,
+                allow_test_cert=allow_test_cert,
+            )
+    except sign_mod.SignError as exc:
+        raise click.ClickException(str(exc)) from exc
+    if as_json:
+        click.echo(json.dumps(sign_mod.summary(result), indent=2))
+        raise SystemExit(0 if result.ok else 1)
+    for problem in result.problems:
+        click.secho(f"✗ {problem}", fg="red")
+    for warning in result.warnings:
+        click.secho(f"! {warning}", fg="yellow")
+    if verify_only:
+        for entry in result.checked:
+            click.echo(f"  {entry['validation_state']:<8} {entry['path']}")
+    else:
+        for entry in result.signed:
+            click.echo(f"  signed {entry['path']} → {entry['sidecar']}")
+        if result.bundle:
+            click.echo(f"  signed site bundle → {result.bundle}")
+        if result.report:
+            click.echo(f"  report → {result.report}")
+    if not result.ok:
+        raise SystemExit(1)
+    click.secho("✓ credentials verify" if verify_only else "✓ signed", fg="green")
+
+
 @main.command(name="provenance")
 @click.argument("path", type=click.Path(path_type=Path), required=False)
 def provenance_cmd(path: Path | None):

@@ -8,6 +8,19 @@ All notable changes to artoo are documented here. The format follows
 
 ### Added
 
+- **`artoo sign` (experimental, opt-in).** C2PA Content Credentials for an
+  artifact's publishable outputs. HTML cannot carry a credential, so it signs
+  each image, SVG, PDF, audio and video file the firewall would publish (a
+  detached `.c2pa` manifest, under `work/c2pa/` by default or beside the asset
+  with `--into-site`) and a deterministic ZIP of the whole publishable site,
+  bound by a collection hash. Every manifest records a `c2pa.created` action
+  whose IPTC digital source type comes from the new `[disclosure]` table, plus
+  the agents, human review and editor named there. Without `--cert`/`--key` it
+  signs with a local TEST credential kept in `~/.local/share/artoo-c2pa-test`,
+  which validators report as untrusted. `artoo sign --verify` validates every
+  credential against the site as it is now and names drift. Install with the
+  `c2pa` extra.
+
 - **`artoo edit` opens a deck.** A deck authored as HTML (`form = "deck"` or
   `kind = "presentation"`, no `[content]`) is edited on the slide itself, with
   Copycat: text in place, slides added, duplicated, deleted, moved and reordered

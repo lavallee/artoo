@@ -54,6 +54,13 @@ browser = "auto"                  # auto | always | never: Chromium checks durin
 [state]                         # optional shared saved-data opt-in
 collections = ["feedback"]      # bounded JSON namespaces under artifact/state/
 
+[disclosure]                      # optional: AI involvement, stated in `artoo sign` credentials
+ai = "generated"                  # none | assisted | composite | generated
+agents = ["Claude Opus 5.5"]      # the models or agents involved; required unless ai = "none"
+human_review = true               # a person reviewed it before publication
+editor = "Desk name"              # who holds editorial responsibility
+statement = "…"                   # free-text disclosure
+
 [deploy]
 target = "github-pages"           # github-pages | rsync | command
 # adapter-specific keys live here too
@@ -106,6 +113,12 @@ reference-guide → collection, everything else → article.
 - `verify.allow` names design-lint rules (`artoo docs verify`, "Design lint").
   An id that is not a known rule fails the build with the list of real ones, so
   a typo cannot silently allow nothing.
+- `disclosure.ai`, when present, is `none`, `assisted`, `composite` or
+  `generated`. `artoo sign` (experimental, needs the `c2pa` extra) refuses to
+  sign until it is set, maps it to an IPTC digital source type
+  (`digitalCreation`, `algorithmicallyEnhanced`,
+  `compositeWithTrainedAlgorithmicMedia`, `trainedAlgorithmicMedia`), and
+  `artoo sign --verify` fails if it changes after signing.
 - `[[libraries]]` and `[[vendor]]` entries carry their hashes. Editing a
   vendored file by hand shows up as `modified` in `artoo status`; that is
   the intended signal, not a failure.

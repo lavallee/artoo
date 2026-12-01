@@ -34,6 +34,9 @@ FORMS = ["article", "explorer", "collection", "deck"]
 VERIFY_BROWSER = ["auto", "always", "never"]
 # Named token sets in artoo-kit's tokens.css; keep in step with `[data-look]` there.
 LOOKS = ["editorial", "ledger", "broadsheet", "field"]
+# How much of the artifact a model made. `artoo sign` maps each value to an IPTC
+# digital source type; see artoo.c2pa.DIGITAL_SOURCE_TYPES.
+AI_INVOLVEMENT = ["none", "assisted", "composite", "generated"]
 
 _KIND_FORMS = {
     "explorer": "explorer",
@@ -86,6 +89,14 @@ class Manifest:
     edit_comments: str = ""
     edit_status: str = ""
     edit_live: bool = False
+
+    # [disclosure]: the AI-involvement statement `artoo sign` writes into the
+    # C2PA manifest. Empty `ai` means undeclared; signing refuses until it is set.
+    disclosure_ai: str = ""
+    disclosure_agents: list[str] = field(default_factory=list)
+    disclosure_human_review: bool = False
+    disclosure_editor: str = ""
+    disclosure_statement: str = ""
 
     deploy_target: str = ""
     deploy_config: dict = field(default_factory=dict)
@@ -141,6 +152,12 @@ class Manifest:
             problems.append("verify.allow must be a list of lint rule names")
         if self.look and self.look not in LOOKS:
             problems.append(f"artifact.look {self.look!r} not one of {', '.join(LOOKS)}")
+        if self.disclosure_ai and self.disclosure_ai not in AI_INVOLVEMENT:
+            problems.append(
+                f"disclosure.ai {self.disclosure_ai!r} not one of {', '.join(AI_INVOLVEMENT)}"
+            )
+        if not all(isinstance(agent, str) for agent in self.disclosure_agents):
+            problems.append("disclosure.agents must be a list of names")
         if self.form and self.form not in FORMS:
             problems.append(f"artifact.form {self.form!r} not one of {', '.join(FORMS)}")
         if self.status not in STATUSES:
@@ -341,6 +358,20 @@ def dumps(m: Manifest) -> str:
     if verify_pairs:
         blocks.append(_table("verify", verify_pairs))
 
+    disclosure_pairs: list[tuple[str, object]] = [
+        (key, value)
+        for key, value in (
+            ("ai", m.disclosure_ai),
+            ("agents", m.disclosure_agents),
+            ("human_review", m.disclosure_human_review),
+            ("editor", m.disclosure_editor),
+            ("statement", m.disclosure_statement),
+        )
+        if value
+    ]
+    if disclosure_pairs:
+        blocks.append(_table("disclosure", disclosure_pairs))
+
     if m.workers:
         blocks.append(_table("workers", sorted(m.workers.items())))
 
@@ -380,6 +411,7 @@ def loads(text: str) -> Manifest:
     research = data.get("research", {})
     evidence = data.get("evidence", {})
     deploy = data.get("deploy", {})
+    disclosure = data.get("disclosure", {})
     target = deploy.get("target", "")
     deploy_config = deploy.get(target, {}) if target else {}
 
@@ -411,6 +443,11 @@ def loads(text: str) -> Manifest:
         edit_comments=str(data.get("edit", {}).get("comments", "")),
         edit_status=str(data.get("edit", {}).get("status", "")),
         edit_live=bool(data.get("edit", {}).get("live", False)),
+        disclosure_ai=str(disclosure.get("ai", "")),
+        disclosure_agents=list(disclosure.get("agents", [])),
+        disclosure_human_review=bool(disclosure.get("human_review", False)),
+        disclosure_editor=str(disclosure.get("editor", "")),
+        disclosure_statement=str(disclosure.get("statement", "")),
         deploy_target=target,
         deploy_config=dict(deploy_config),
         workers=dict(data.get("workers", {})),
