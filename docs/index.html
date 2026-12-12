@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>artoo — generate and manage self-contained HTML artifacts</title>
 <meta name="description" content="artoo generates and manages artifacts: self-contained HTML mini-sites that pair presentation with the research backing it — offline from file://, with a built-in provenance drawer.">
 <link rel="canonical" href="https://lavallee.github.io/artoo/">
@@ -15,210 +16,191 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="artoo — Explanations as real pages, not markdown dumps.">
 <meta name="twitter:description" content="Self-contained HTML mini-sites that pair presentation with research provenance. Zero CDN deps, offline file:// output, built-in Provenance Drawer.">
-<link rel="stylesheet" href="lib/artoo-kit/tokens.css">
-<link rel="stylesheet" href="lib/artoo-kit/base.css">
-<link rel="stylesheet" href="lib/artoo-kit/article.css">
-<link rel="stylesheet" href="lib/artoo-kit/components.css">
+<link rel="icon" type="image/svg+xml" href="lyra-forge-favicon.svg">
+<link rel="stylesheet" href="admiralty-oss.css">
+<script>
+try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
+</script>
 <style>
-.hero-install {
-  margin: var(--sp-6) 0 var(--sp-4);
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  font-family: var(--font-ui);
-}
-.hero-install__row {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  padding: var(--sp-3) var(--sp-4);
-}
-.hero-install__row + .hero-install__row {
-  border-top: 1px solid var(--border);
-  background: var(--surface-2);
-}
-.hero-install__label {
-  flex: 0 0 3.5rem;
-  font-size: var(--text-xs);
-  font-weight: 650;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-.hero-install__cmd {
-  flex: 1 1 auto;
-  min-width: 0;
-  overflow-x: auto;
-  white-space: nowrap;
-  font-family: var(--font-numeric);
-  font-size: var(--text-sm);
-  color: var(--text);
-  background: transparent;
-  padding: 0;
-}
-.hero-install__copy {
-  flex: 0 0 auto;
-  font-family: var(--font-ui);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  color: var(--text-2);
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  padding: var(--sp-1) var(--sp-3);
-  cursor: pointer;
-  transition: border-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
-}
-.hero-install__copy:hover,
-.hero-install__copy:focus-visible {
-  color: var(--accent);
-  border-color: var(--accent);
-  outline: none;
-}
-.hero-install__copy[data-copied="true"] {
-  color: var(--success);
-  border-color: var(--success);
-}
-.hero-links {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--sp-2) var(--sp-4);
-  margin: 0 0 var(--sp-4);
-  font-family: var(--font-ui);
-  font-size: var(--text-sm);
-}
-.hero-links a {
-  color: var(--accent);
-  font-weight: 550;
-  text-decoration: none;
-}
-.hero-links a:hover {
-  text-decoration: underline;
-}
-.hero-proof {
-  font-family: var(--font-ui);
-  font-size: var(--text-sm);
-  color: var(--muted);
-  margin: 0 0 var(--sp-8);
-}
-.gallery-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-2);
-  margin-bottom: var(--sp-2);
-  font-family: var(--font-ui);
-}
-.gallery-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-3);
-  margin: var(--sp-4) 0 var(--sp-6);
-  font-family: var(--font-ui);
-  font-size: var(--text-sm);
-}
-.gallery-strip a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-2);
-  padding: var(--sp-2) var(--sp-3);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  color: var(--text);
-  text-decoration: none;
-}
-.gallery-strip a:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
+  .art-pills {
+    display: inline-flex;
+    gap: 2px;
+    background: var(--watch);
+    padding: 2px;
+    border-radius: var(--radius);
+    border: 1px solid var(--rule-d);
+    flex-shrink: 0;
+  }
+  .art-pill {
+    font: 500 11.5px/1.2 var(--data);
+    color: var(--mist);
+    background: transparent;
+    border: 0;
+    padding: 4px 8px;
+    border-radius: 3px;
+    cursor: pointer;
+  }
+  .art-pill:hover { color: var(--white); }
+  .art-pill[aria-pressed="true"] {
+    background: var(--night);
+    color: var(--magenta-d);
+  }
+  .adm-copy-btn[data-copied="true"] {
+    border-color: var(--stbd);
+    color: var(--stbd);
+  }
+  .art-panel-note {
+    font: 400 12.5px/1.4 var(--data);
+    color: var(--mist);
+  }
+  .art-panel-note strong { color: var(--white); font-weight: 600; }
+  .art-panel-foot {
+    padding: 10px 16px;
+    border-top: 1px solid var(--rule-d);
+    background: var(--watch);
+    font-size: 13.5px;
+    color: var(--mist);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .art-panel-foot strong { color: var(--white); }
+  .art-panel-foot code { color: var(--magenta-d); font-size: 12.5px; }
+  .art-badge {
+    display: inline-block;
+    font: 500 11.5px/1.3 var(--data);
+    color: var(--muted);
+    background: var(--surface-tint);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 1px 6px;
+    margin-right: 6px;
+  }
+  .art-badges {
+    margin-top: 6px;
+  }
+  .art-row-link {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .art-row-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .art-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin-top: 20px;
+    font: 500 14px/1.4 var(--data);
+  }
+  .art-strip a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .art-strip a:hover { text-decoration: underline; }
+  .art-code {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    border: 1px solid var(--code-border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin: 16px 0 0;
+    overflow-x: auto;
+    font: 400 13px/1.6 var(--data);
+  }
+  .art-code .c { color: var(--mist); }
+  .art-code .p { color: var(--sounding); user-select: none; }
 </style>
 <style data-artoo-provenance-drawer-style>
 .artoo-drawer {
   position: fixed;
-  right: var(--sp-4, 1rem);
-  bottom: var(--sp-4, 1rem);
+  right: 16px;
+  bottom: 16px;
   z-index: 40;
-  font-family: var(--font-ui);
-  font-size: var(--text-xs, 0.75rem);
-  color: var(--text);
-  max-width: calc(100vw - var(--sp-8, 2rem));
+  font-family: var(--data);
+  font-size: 12px;
+  color: var(--white);
+  max-width: calc(100vw - 32px);
 }
 .artoo-drawer__pill {
   list-style: none;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: var(--sp-2, 0.5rem);
-  padding: var(--sp-1, 0.25rem) var(--sp-3, 0.75rem);
+  gap: 8px;
+  padding: 6px 14px;
   border-radius: 999px;
-  background: var(--surface);
-  color: var(--muted);
-  border: 1px solid var(--border-strong);
+  background: var(--night);
+  color: var(--mist);
+  border: 1px solid var(--rule-d);
   user-select: none;
-  line-height: var(--leading-normal, 1.5);
+  line-height: 1.4;
 }
 .artoo-drawer__pill::-webkit-details-marker { display: none; }
 .artoo-drawer__pill:hover,
 .artoo-drawer[open] .artoo-drawer__pill {
-  color: var(--text);
-  border-color: var(--accent);
+  color: var(--white);
+  border-color: var(--magenta-d);
 }
 .artoo-drawer__pill:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--magenta-d);
   outline-offset: 2px;
 }
 .artoo-drawer__panel {
   position: absolute;
   right: 0;
-  bottom: calc(100% + var(--sp-2, 0.5rem));
-  width: min(22rem, calc(100vw - var(--sp-8, 2rem)));
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius, 8px);
-  padding: var(--sp-4, 1rem);
-  line-height: var(--leading-normal, 1.5);
+  bottom: calc(100% + 8px);
+  width: min(23rem, calc(100vw - 32px));
+  background: var(--night);
+  color: var(--white);
+  border: 1px solid var(--rule-d);
+  border-radius: var(--radius);
+  padding: 16px;
+  line-height: 1.5;
 }
 .artoo-drawer__title {
   font-weight: 600;
-  color: var(--text);
-  margin: 0 0 var(--sp-2, 0.5rem);
+  color: var(--white);
+  margin: 0 0 10px;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: var(--sp-2, 0.5rem);
+  gap: 8px;
 }
 .artoo-drawer__title code,
 .artoo-drawer__meta code {
-  font-family: var(--font-numeric);
-  background: var(--code-bg);
-  padding: 0 var(--sp-1, 0.25rem);
-  border-radius: var(--radius-sm, 4px);
+  font-family: var(--data);
+  background: var(--watch);
+  color: var(--magenta-d);
+  padding: 1px 5px;
+  border-radius: 3px;
   word-break: break-word;
 }
 .artoo-drawer__meta {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: var(--sp-1, 0.25rem) var(--sp-3, 0.75rem);
-  margin: 0 0 var(--sp-3, 0.75rem);
+  gap: 6px 12px;
+  margin: 0 0 12px;
 }
 .artoo-drawer__meta dt {
-  color: var(--muted);
+  color: var(--mist);
   font-weight: 500;
 }
 .artoo-drawer__meta dd {
   margin: 0;
-  color: var(--text);
+  color: var(--white);
   min-width: 0;
 }
 .artoo-drawer__footer {
-  padding-top: var(--sp-2, 0.5rem);
-  border-top: 1px solid var(--border);
-  color: var(--muted);
+  padding-top: 10px;
+  border-top: 1px solid var(--rule-d);
+  color: var(--mist);
 }
 .artoo-drawer__footer a {
-  color: var(--accent);
+  color: var(--magenta-d);
   text-decoration: none;
 }
 .artoo-drawer__footer a:hover {
@@ -230,255 +212,378 @@
 </style>
 </head>
 <body>
-<nav class="site-nav">
-  <a class="brand" href="index.html">artoo</a>
-  <button class="nav-toggle" aria-label="Menu">menu</button>
-  <div class="nav-links">
-    <a href="features.html">Features</a>
-    <a href="diagrams.html">Diagrams</a>
-    <a href="https://github.com/lavallee/artoo">GitHub</a>
-    <a href="https://pypi.org/project/artoo-artifacts/">PyPI</a>
-    <a href="https://github.com/lavallee/artoo/blob/main/DESIGN.md">Design</a>
-    <a href="https://github.com/lavallee/artoo/blob/main/CHANGELOG.md">Changelog</a>
-    <a href="https://lavallee.github.io/artoo/llms.txt">llms.txt</a>
-  </div>
-  <button data-theme-toggle class="nav-toggle" style="display:block;margin-left:auto" aria-label="Toggle theme">theme</button>
-</nav>
-<main class="article">
-  <header class="article-header">
-    <div class="article-kicker">artifact generator &amp; manager <span class="badge badge--accent">v0.12.1 alpha</span></div>
-    <h1 class="article-title">Explanations as real pages, not markdown dumps.</h1>
-    <p class="article-dek">artoo generates and manages <em>artifacts</em>:
-    self-contained HTML mini-sites that pair presentation with the research
-    backing it — and knows how to ship them.</p>
-  </header>
 
-  <div class="hero-install" role="region" aria-label="Install artoo">
-    <div class="hero-install__row">
-      <span class="hero-install__label">Install</span>
-      <code class="hero-install__cmd">uv tool install artoo-artifacts</code>
-      <button type="button" class="hero-install__copy" data-copy="uv tool install artoo-artifacts">Copy</button>
+<div class="adm-hero-band">
+  <div class="adm-wrap">
+    <header class="adm-nav">
+      <a class="adm-brand" href="./">
+        <img src="lyra-forge-favicon.svg" width="24" height="24" alt="" aria-hidden="true">
+        <span class="adm-brand-name">artoo</span>
+        <span class="adm-ver">v0.12.1</span>
+      </a>
+      <nav class="adm-nav-links" aria-label="Primary">
+        <a href="#gallery">gallery</a>
+        <a href="#does">what it does</a>
+        <a href="#compare">compare</a>
+        <a href="features.html">features</a>
+        <a href="diagrams.html">diagrams</a>
+        <a href="https://github.com/lavallee/artoo" rel="noopener">GitHub</a>
+        <button type="button" class="adm-theme-btn" id="theme-toggle" aria-pressed="false">Night Watch</button>
+      </nav>
+    </header>
+
+    <section class="adm-hero">
+      <p class="adm-eyebrow">Lyra Forge · Artifact Generator &amp; Manager</p>
+      <h1>Explanations as real pages, not markdown dumps.</h1>
+      <p class="adm-lede">
+        artoo generates and manages <em>artifacts</em>: self-contained HTML
+        mini-sites that pair presentation with the research backing it —
+        rendering offline from <code>file://</code> with a deny-by-default
+        publish firewall and a built-in Provenance Drawer.
+      </p>
+
+      <div class="adm-cta-row">
+        <div class="adm-cmdbar" role="region" aria-label="Install or try artoo">
+          <div class="art-pills" role="group" aria-label="Command mode">
+            <button type="button" class="art-pill" data-cmd="uv tool install artoo-artifacts" aria-pressed="true">install</button>
+            <button type="button" class="art-pill" data-cmd="uvx --from artoo-artifacts artoo --version" aria-pressed="false">try</button>
+          </div>
+          <code><span class="adm-prompt">$ </span><span id="hero-cmd">uv tool install artoo-artifacts</span></code>
+          <button type="button" class="adm-copy-btn" id="hero-copy">Copy</button>
+        </div>
+        <a class="adm-btn-primary" href="features.html">Explore live features &rarr;</a>
+        <a class="adm-btn-ghost" href="diagrams.html">Offline Mermaid demos</a>
+      </div>
+
+      <div class="adm-panel">
+        <div class="adm-panel-bar">
+          <span class="art-panel-note"><strong>Self-contained artifact lifecycle</strong> · zero CDN, offline <code>file://</code></span>
+          <span class="art-panel-note">this page is <code>artoo-landing</code></span>
+        </div>
+        <div class="adm-panel-body">
+<pre>$ artoo init site/my-report --kind report --title "Q3 systems report"
+$ artoo status site/my-report
+$ artoo verify site/my-report     # deny-by-default publish firewall + static checks
+$ artoo deploy site/my-report     # GitHub Pages (/docs, workflow, branch) or ssh/rsync</pre>
+        </div>
+        <div class="art-panel-foot">
+          <span><strong>Live on this page:</strong> click <strong>Provenance &middot; built with artoo</strong> in the bottom-right corner to inspect build timestamp, revision, source files, and deploy command — pure HTML <code>&lt;details&gt;</code>, zero JS.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<main class="adm-main">
+  <section id="gallery" class="adm-section">
+    <div class="adm-wrap">
+      <h2>Artifact gallery</h2>
+      <p class="adm-section-lead">
+        Three runnable, CI-verified artifacts ship in the repository, alongside
+        live capability and offline diagram demos on this site.
+      </p>
+
+      <ul class="adm-rows">
+        <li class="adm-row">
+          <div>
+            <h3><a class="art-row-link" href="https://github.com/lavallee/artoo/tree/main/examples/minimal-report" rel="noopener">minimal-report</a></h3>
+            <div class="art-badges"><span class="art-badge">article</span><span class="art-badge">editorial</span></div>
+          </div>
+          <p>
+            Single-file Markdown report with vendored <code>artoo-kit</code>,
+            deny-by-default deploy firewall, and the built-in Provenance Drawer.
+          </p>
+        </li>
+        <li class="adm-row">
+          <div>
+            <h3><a class="art-row-link" href="https://github.com/lavallee/artoo/tree/main/examples/evidence-brief" rel="noopener">evidence-brief</a></h3>
+            <div class="art-badges"><span class="art-badge">article</span><span class="art-badge">evidence/1</span></div>
+          </div>
+          <p>
+            Claim and source custody panel projected from <code>work/evidence.json</code>,
+            offline Mermaid diagram via <code>artoo-diagrams</code>, and comparison table.
+          </p>
+        </li>
+        <li class="adm-row">
+          <div>
+            <h3><a class="art-row-link" href="https://github.com/lavallee/artoo/tree/main/examples/architecture-guide" rel="noopener">architecture-guide</a></h3>
+            <div class="art-badges"><span class="art-badge">collection</span><span class="art-badge">ledger</span></div>
+          </div>
+          <p>
+            Multi-page guide (<code>index</code>, <code>pipeline</code>, <code>firewall</code>)
+            with deterministic collection nav, breadcrumbs, prev/next pager, and per-page provenance.
+          </p>
+        </li>
+      </ul>
+
+      <div class="art-strip">
+        <a href="features.html">Live feature catalog &rarr;</a>
+        <a href="diagrams.html">Live offline Mermaid diagrams &rarr;</a>
+        <a href="https://github.com/lavallee/artoo/blob/main/DESIGN.md" rel="noopener">Design notes &rarr;</a>
+      </div>
+
+      <div class="adm-source">
+        <strong>Publish firewall:</strong> An artifact is a directory marked by
+        <code>artifact.toml</code> inside whatever repo owns it. Notebooks,
+        working files, and <code>_</code>-prefixed paths sit next to the
+        presentation but can never ship — deploys are deny-by-default, and
+        <code>site/</code> renders cleanly from a <code>file://</code> URL.
+      </div>
     </div>
-    <div class="hero-install__row">
-      <span class="hero-install__label">Try</span>
-      <code class="hero-install__cmd">uvx --from artoo-artifacts artoo --version</code>
-      <button type="button" class="hero-install__copy" data-copy="uvx --from artoo-artifacts artoo --version">Copy</button>
+  </section>
+
+  <section id="does" class="adm-section">
+    <div class="adm-wrap">
+      <h2>What it does</h2>
+      <p class="adm-section-lead">
+        There's a growing practice of getting explanations of systems out of
+        LLMs as navigable sites with diagrams and provenance, and of composing
+        reports from multiple assets. artoo is the tool layer for that practice.
+      </p>
+
+      <ul class="adm-rows">
+        <li class="adm-row">
+          <h3>Deployment-aware</h3>
+          <p>
+            Reads your repo's actual GitHub Pages configuration — legacy
+            <code>/docs</code>, Actions workflow, or branch — and routes
+            accordingly. Also ssh/rsync named targets and arbitrary publish
+            commands. Secrets never enter the repo.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>Site libraries</h3>
+          <p>
+            Shared components are vendored into each artifact with name +
+            version + SHA-256 hash recorded in the manifest: self-contained
+            forever, upgraded deliberately with <code>artoo lib update</code>.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>Form follows the evidence</h3>
+          <p>
+            Choose an article, explorer, collection, or deck independently of
+            what the artifact is about. Markdown collections gain deterministic
+            navigation; explorers gain declared search, filters, URL state, and
+            downloads without rebuilding the same controls.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>Decks, not styled articles</h3>
+          <p>
+            <code>--kind presentation</code> stamps a working deck on the
+            built-in <code>artoo-deck</code> library: acts, speaker notes,
+            landscape print. Structure comes from the markup, and with
+            JavaScript off it still prints whole.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>Diagrams, offline</h3>
+          <p>
+            Write Mermaid; the built-in <code>artoo-diagrams</code> library
+            renders it with a vendored copy of <a href="https://pele.run" rel="noopener">Pele</a>,
+            in the page's own type and colors, switching theme without a redraw.
+            <a href="diagrams.html">See the examples</a>.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>Repo explainers</h3>
+          <p>
+            <code>artoo generate explainer</code> inventories a repo
+            deterministically, fans per-area analysis out to a cheap worker,
+            synthesizes narrative with a strong one, and assembles a multi-page
+            site with diagrams and a colophon.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>No API keys</h3>
+          <p>
+            Generators delegate to agent CLIs you already have —
+            <code>codex</code> for analysis fan-out, <code>claude</code> for
+            synthesis. artoo core makes no model calls and holds no keys.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>Research stays with the piece</h3>
+          <p>
+            A provider-neutral evidence projection carries source and claim
+            custody into the page. <a href="https://lavallee.github.io/flip/">Flip</a>
+            remains an optional adapter; private working material stays behind
+            the publish firewall either way.
+          </p>
+        </li>
+        <li class="adm-row">
+          <h3>Plugins</h3>
+          <p>
+            Generators, deploy adapters, and site libraries are entry-point
+            plugins. The ecosystem grows in separate repos; the core stays small.
+          </p>
+        </li>
+      </ul>
     </div>
-  </div>
+  </section>
 
-  <div class="hero-links" aria-label="Quick links">
-    <a href="features.html">Features</a>
-    <a href="diagrams.html">Diagrams</a>
-    <a href="https://github.com/lavallee/artoo">GitHub</a>
-    <a href="https://pypi.org/project/artoo-artifacts/">PyPI</a>
-    <a href="https://lavallee.github.io/artoo/llms.txt">llms.txt</a>
-  </div>
+  <section id="compare" class="adm-section">
+    <div class="adm-wrap">
+      <h2>When to use artoo (and when not to)</h2>
+      <p class="adm-section-lead">
+        Different publishing tools optimize for different workflows. Here is
+        where artoo fits and when another tool is the better choice.
+      </p>
 
-  <p class="hero-proof">Live on this page: click <strong>Provenance · built with artoo</strong>
-  in the bottom-right corner to inspect this site's build timestamp, revision,
-  source files, and deploy command — pure HTML <code>&lt;details&gt;</code>,
-  zero JavaScript, works offline from <code>file://</code>.</p>
+      <div class="adm-table-wrap" role="region" tabindex="0" aria-label="Comparison with adjacent tools">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th scope="col">Tool</th>
+              <th scope="col">Best fit</th>
+              <th scope="col">Offline &amp; provenance</th>
+              <th scope="col">Choose it instead when&hellip;</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Artoo</strong></td>
+              <td>Self-contained HTML reports, research briefs, decks, and repo explainers that live inside a project repo.</td>
+              <td>Zero-CDN <code>file://</code> output, vendored libs, deny-by-default firewall, built-in Provenance Drawer.</td>
+              <td>You want standalone, inspectable HTML artifacts with claim/source custody and no runtime toolchain.</td>
+            </tr>
+            <tr>
+              <td><strong>Quarto</strong></td>
+              <td>Scientific publishing, literate notebooks, and multi-format output (PDF, LaTeX, Word, HTML) with live R/Python/Julia execution.</td>
+              <td>Self-contained HTML is possible, but authoring assumes Pandoc + Quarto CLI; no publish firewall or provenance drawer.</td>
+              <td>You need executable notebooks, academic CSL citations, or print-grade LaTeX/PDF output.</td>
+            </tr>
+            <tr>
+              <td><strong>Observable Framework</strong></td>
+              <td>Interactive data apps and reactive dashboards built on JavaScript data loaders and Plot/D3.</td>
+              <td>Requires a Node build step and JS runtime; built for reactive web apps rather than static custody bundles.</td>
+              <td>Your primary deliverable is a reactive JavaScript dashboard or live multi-chart exploration app.</td>
+            </tr>
+            <tr>
+              <td><strong>Raw Markdown / GitHub Pages</strong></td>
+              <td>Quick repo notes, READMEs, and conventional Jekyll/MkDocs documentation sites.</td>
+              <td>Relies on GitHub rendering or a static-site host; no built-in provenance stamp or publish firewall.</td>
+              <td>Plain Markdown in a repo or a standard docs site already covers what readers need.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
 
-  <p>There's a growing practice of getting explanations of systems out of
-  LLMs as navigable sites with diagrams and provenance, and of composing
-  reports from multiple assets. artoo is the tool layer for that practice.</p>
-
-  <h2>Artifact gallery</h2>
-  <p>Three runnable, CI-verified artifacts ship in the repository, alongside
-  live capability and offline diagram demos on this site.</p>
-  <div class="card-grid">
-    <a class="nav-card" href="https://github.com/lavallee/artoo/tree/main/examples/minimal-report">
-      <div class="gallery-meta"><span class="badge">article</span><span class="badge">editorial</span></div>
-      <h3>minimal-report</h3>
-      <p>Single-file Markdown report with vendored <code>artoo-kit</code>,
-      deny-by-default deploy firewall, and the built-in Provenance Drawer.</p>
-    </a>
-    <a class="nav-card" href="https://github.com/lavallee/artoo/tree/main/examples/evidence-brief">
-      <div class="gallery-meta"><span class="badge">article</span><span class="badge">evidence/1</span></div>
-      <h3>evidence-brief</h3>
-      <p>Claim and source custody panel projected from <code>work/evidence.json</code>,
-      offline Mermaid diagram via <code>artoo-diagrams</code>, and comparison table.</p>
-    </a>
-    <a class="nav-card" href="https://github.com/lavallee/artoo/tree/main/examples/architecture-guide">
-      <div class="gallery-meta"><span class="badge">collection</span><span class="badge">ledger</span></div>
-      <h3>architecture-guide</h3>
-      <p>Multi-page guide (<code>index</code>, <code>pipeline</code>, <code>firewall</code>)
-      with deterministic collection nav, breadcrumbs, prev/next pager, and per-page provenance.</p>
-    </a>
-  </div>
-  <div class="gallery-strip">
-    <a href="features.html">Live feature catalog &rarr;</a>
-    <a href="diagrams.html">Live offline Mermaid diagrams &rarr;</a>
-  </div>
-
-  <h2>What an artifact is</h2>
-  <div class="article-mrow">
-    <p>An artifact is a directory marked by an <code>artifact.toml</code>,
-    living inside whatever repo owns it — a library's explainer lives in
-    that library's repo, and one repo can hold many artifacts. The
-    publishable <code>site/</code> renders from a <code>file://</code> URL:
-    vendored assets, system fonts, no bundler, no CDN dependencies.</p>
-    <aside class="article-marginnote article-marginnote--def">
-      <span class="term">firewall</span>
-      Notebooks, working files, and <code>_</code>-prefixed paths sit next
-      to the presentation but can never ship. Deploys are deny-by-default.
-    </aside>
-  </div>
-
-  <h2>Get started</h2>
-  <pre><code>uv tool install artoo-artifacts   # the command is `artoo`
-
-artoo init site/my-report --kind report --title "Q3 systems report"
-artoo status site/my-report
-artoo deploy site/my-report</code></pre>
-
-  <h2>What it does</h2>
-  <div class="card-grid">
-    <div class="card"><h3>Deployment-aware</h3>
-      <p>Reads your repo's actual GitHub Pages configuration — legacy
-      /docs, Actions workflow, or branch — and routes accordingly. Also
-      ssh/rsync named targets and arbitrary publish commands. Secrets
-      never enter the repo.</p></div>
-    <div class="card"><h3>Site libraries</h3>
-      <p>Shared components are vendored into each artifact with
-      name + version + hash recorded in the manifest: self-contained
-      forever, upgraded deliberately with <code>artoo lib update</code>.</p></div>
-    <div class="card"><h3>Form follows the evidence</h3>
-      <p>Choose an article, explorer, collection, or deck independently of
-      what the artifact is about. Markdown collections gain deterministic
-      navigation; explorers gain declared search, filters, URL state, and
-      downloads without rebuilding the same controls.</p></div>
-    <div class="card"><h3>Decks, not styled articles</h3>
-      <p><code>--kind presentation</code> stamps a working deck on the
-      built-in <code>artoo-deck</code> library: acts, speaker notes,
-      landscape print. Structure comes from the markup, and with
-      JavaScript off it still prints whole.</p></div>
-    <div class="card"><h3>Diagrams, offline</h3>
-      <p>Write Mermaid; the built-in <code>artoo-diagrams</code> library renders
-      it with a vendored copy of <a href="https://pele.run">Pele</a>, in the
-      page's own type and colors, switching theme without a redraw.
-      <a href="diagrams.html">See the examples</a>.</p></div>
-    <div class="card"><h3>Repo explainers</h3>
-      <p><code>artoo generate explainer</code> inventories a repo
-      deterministically, fans per-area analysis out to a cheap worker,
-      synthesizes narrative with a strong one, and assembles a multi-page
-      site with diagrams and a colophon.</p></div>
-    <div class="card"><h3>No API keys</h3>
-      <p>Generators delegate to agent CLIs you already have —
-      <code>codex</code> for analysis fan-out, <code>claude</code> for
-      synthesis. artoo core makes no model calls and holds no keys.</p></div>
-    <div class="card"><h3>Research stays with the piece</h3>
-      <p>A provider-neutral evidence projection carries source and claim
-      custody into the page. <a href="https://github.com/lavallee/flip">Flip</a>
-      remains an optional adapter; private working material stays behind the
-      publish firewall either way.</p></div>
-    <div class="card"><h3>Plugins</h3>
-      <p>Generators, deploy adapters, and site libraries are entry-point
-      plugins. The ecosystem grows in separate repos; the core stays
-      small.</p></div>
-  </div>
-
-  <h2>When to use artoo (and when not to)</h2>
-  <p>Different publishing tools optimize for different workflows. Here is where
-  artoo fits and when another tool is the better choice.</p>
-  <div class="article-table" role="region" tabindex="0" aria-label="Comparison with adjacent tools">
-    <table>
-      <thead>
-        <tr>
-          <th scope="col">Tool</th>
-          <th scope="col">Best fit</th>
-          <th scope="col">Offline &amp; provenance</th>
-          <th scope="col">Choose it instead when&hellip;</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><strong>Artoo</strong></td>
-          <td>Self-contained HTML reports, research briefs, decks, and repo explainers that live inside a project repo.</td>
-          <td>Zero-CDN <code>file://</code> output, vendored libs, deny-by-default firewall, built-in Provenance Drawer.</td>
-          <td>You want standalone, inspectable HTML artifacts with claim/source custody and no runtime toolchain.</td>
-        </tr>
-        <tr>
-          <td><strong>Quarto</strong></td>
-          <td>Scientific publishing, literate notebooks, and multi-format output (PDF, LaTeX, Word, HTML) with live R/Python/Julia execution.</td>
-          <td>Self-contained HTML is possible, but authoring assumes Pandoc + Quarto CLI; no publish firewall or provenance drawer.</td>
-          <td>You need executable notebooks, academic CSL citations, or print-grade LaTeX/PDF output.</td>
-        </tr>
-        <tr>
-          <td><strong>Observable Framework</strong></td>
-          <td>Interactive data apps and reactive dashboards built on JavaScript data loaders and Plot/D3.</td>
-          <td>Requires a Node build step and JS runtime; built for reactive web apps rather than static custody bundles.</td>
-          <td>Your primary deliverable is a reactive JavaScript dashboard or live multi-chart exploration app.</td>
-        </tr>
-        <tr>
-          <td><strong>Raw Markdown / GitHub Pages</strong></td>
-          <td>Quick repo notes, READMEs, and conventional Jekyll/MkDocs documentation sites.</td>
-          <td>Relies on GitHub rendering or a static-site host; no built-in provenance stamp or publish firewall.</td>
-          <td>Plain Markdown in a repo or a standard docs site already covers what readers need.</td>
-        </tr>
-      </tbody>
-    </table>
-  </div>
-
-  <h2>Honest by construction</h2>
-  <p>Every generated page carries a colophon and a self-verifying Provenance
-  Drawer: when it was built, from which commit, from which sources, and with
-  which command. An explainer is a dated snapshot of a moving system, and it
-  says so. Deterministic facts (size, layout, history) come from a no-model
-  inventory pass; narrative traces to per-area analysis briefs kept as
-  research backing.</p>
-
-  <footer class="colophon">
-    MIT licensed. Built with artoo itself — this page is the
-    <code>artoo-landing</code> artifact in the artoo repo.<br>
-    <a href="https://github.com/lavallee/artoo">github.com/lavallee/artoo</a>
-    &middot; <a href="https://pypi.org/project/artoo-artifacts/">PyPI</a>
-    &middot; <a href="https://lavallee.github.io/artoo/llms.txt">llms.txt</a>
-  </footer>
+      <div class="adm-source">
+        <strong>Honest by construction:</strong> Every generated page carries a
+        colophon and a self-verifying Provenance Drawer: when it was built,
+        from which commit, from which sources, and with which command.
+        Deterministic facts (size, layout, history) come from a no-model
+        inventory pass; narrative traces to per-area analysis briefs kept as
+        research backing.
+      </div>
+    </div>
+  </section>
 </main>
+
+<footer class="adm-footer">
+  <div class="adm-wrap">
+    <div class="adm-footer-top">
+      <a class="adm-footer-brand" href="https://lyra-forge.com" rel="noopener">
+        <img src="lyra-forge-favicon.svg" width="22" height="22" alt="" aria-hidden="true">
+        <span>Lyra Forge OSS</span>
+      </a>
+      <ul class="adm-siblings" aria-label="Lyra Forge Tier 1 OSS tools">
+        <li><a href="https://lavallee.github.io/somm/">somm</a></li>
+        <li><a href="https://lavallee.github.io/milton/">milton</a></li>
+        <li><a href="https://lavallee.github.io/vizier/">vizier</a></li>
+        <li><a href="https://lavallee.github.io/artoo/" aria-current="page">artoo</a></li>
+        <li><a href="https://lavallee.github.io/daymark/">daymark</a></li>
+        <li><a href="https://lavallee.github.io/spindle/">spindle</a></li>
+        <li><a href="https://lavallee.github.io/toucan/">toucan</a></li>
+        <li><a href="https://lavallee.github.io/flip/">flip</a></li>
+        <li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li>
+        <li><a href="https://lavallee.github.io/leyline/">leyline</a></li>
+      </ul>
+    </div>
+    <div class="adm-footer-meta">
+      <span>artoo v0.12.1 · MIT license · built with artoo (<code>artoo-landing</code>) · <a href="https://github.com/lavallee/artoo" rel="noopener">GitHub</a> · <a href="https://pypi.org/project/artoo-artifacts/" rel="noopener">PyPI</a> · <a href="https://github.com/lavallee/artoo/blob/main/CHANGELOG.md" rel="noopener">changelog</a> · <a href="https://lavallee.github.io/artoo/llms.txt">llms.txt</a></span>
+      <span><a href="https://lyra-forge.com" rel="noopener">lyra-forge.com</a> · <a href="https://lavallee.github.io/" rel="noopener">lavallee.github.io</a></span>
+    </div>
+  </div>
+</footer>
+
 <details class="artoo-drawer no-print" data-artoo-provenance-drawer>
   <summary class="artoo-drawer__pill">Provenance · built with artoo</summary>
   <div class="artoo-drawer__panel" role="region" aria-label="Artifact provenance">
     <div class="artoo-drawer__title">artoo <code>artoo-landing</code></div>
     <dl class="artoo-drawer__meta">
-      <dt>Built</dt><dd><time datetime="2026-12-12T18:45:00Z">2026-12-12T18:45:00Z</time></dd>
-      <dt>Revision</dt><dd><code>5244cd3</code></dd>
+      <dt>Built</dt><dd><time datetime="2026-12-12T19:25:00Z">2026-12-12T19:25:00Z</time></dd>
+      <dt>Revision</dt><dd><code>3d504fd</code></dd>
       <dt>Source</dt><dd><code>site/landing/artifact.toml</code>, <code>site/landing/site/index.html</code></dd>
       <dt>Command</dt><dd><code>artoo deploy site/landing</code></dd>
     </dl>
     <div class="artoo-drawer__footer">Self-contained artifact · <a href="https://lavallee.github.io/artoo/" rel="noopener noreferrer">artoo 0.12.1</a></div>
   </div>
 </details>
-<script src="lib/artoo-kit/kit.js"></script>
+
 <script>
-(function () {
+(() => {
   "use strict";
-  document.addEventListener("click", function (event) {
-    var btn = event.target.closest("[data-copy]");
-    if (!btn) return;
-    var text = btn.getAttribute("data-copy") || "";
-    function markCopied() {
-      var prev = btn.textContent;
-      btn.textContent = "Copied";
-      btn.setAttribute("data-copied", "true");
-      setTimeout(function () {
-        btn.textContent = prev;
-        btn.removeAttribute("data-copied");
-      }, 1500);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(markCopied, function () {});
-    } else {
-      var ta = document.createElement("textarea");
-      ta.value = text;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); markCopied(); } catch (e) {}
-      document.body.removeChild(ta);
-    }
+  const themeBtn = document.getElementById("theme-toggle");
+  function syncThemeBtn() {
+    const dark = document.documentElement.dataset.theme === "dark";
+    if (!themeBtn) return;
+    themeBtn.textContent = dark ? "Day Watch" : "Night Watch";
+    themeBtn.setAttribute("aria-pressed", String(dark));
+  }
+  syncThemeBtn();
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const dark = document.documentElement.dataset.theme === "dark";
+      if (dark) {
+        delete document.documentElement.dataset.theme;
+        try { localStorage.setItem("adm-theme", "light"); } catch (e) {}
+      } else {
+        document.documentElement.dataset.theme = "dark";
+        try { localStorage.setItem("adm-theme", "dark"); } catch (e) {}
+      }
+      syncThemeBtn();
+    });
+  }
+
+  const cmdEl = document.getElementById("hero-cmd");
+  const copyBtn = document.getElementById("hero-copy");
+  const pills = document.querySelectorAll(".art-pill");
+  let currentCmd = cmdEl ? cmdEl.textContent.trim() : "uv tool install artoo-artifacts";
+
+  pills.forEach(btn => {
+    btn.addEventListener("click", () => {
+      currentCmd = btn.dataset.cmd || currentCmd;
+      if (cmdEl) cmdEl.textContent = currentCmd;
+      pills.forEach(p => p.setAttribute("aria-pressed", String(p === btn)));
+      if (copyBtn) { copyBtn.textContent = "Copy"; delete copyBtn.dataset.copied; }
+    });
   });
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(currentCmd);
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = currentCmd;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      copyBtn.textContent = "Copied";
+      copyBtn.dataset.copied = "true";
+      setTimeout(() => {
+        copyBtn.textContent = "Copy";
+        delete copyBtn.dataset.copied;
+      }, 1600);
+    });
+  }
 })();
 </script>
 </body>
