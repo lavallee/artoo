@@ -19,3 +19,11 @@ jobs:
       - run: uv sync
       - run: uv run ruff check src tests --output-format=github
       - run: uv run pytest -q
+      - name: Run example smoke test
+        run: ARTOO_BIN=".venv/bin/artoo" ./examples/run.sh
+      - name: Fresh wheel install smoke test
+        run: |
+          uv build --wheel --out-dir dist-smoke
+          uv venv .venv-smoke --python ${{ matrix.python-version }}
+          VIRTUAL_ENV=.venv-smoke uv pip install --quiet dist-smoke/*.whl
+          ARTOO_BIN=".venv-smoke/bin/artoo" ./examples/run.sh

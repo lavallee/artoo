@@ -248,9 +248,11 @@ def llms_txt(base_url: str = SITE_URL) -> str:
         "an artifact.toml, renders from a file:// URL, and keeps its research beside "
         "the presentation behind a deny-by-default deploy firewall.",
         "",
-        "With artoo installed, the same reference is available offline as "
-        "`artoo docs <topic>`, and `artoo init` writes the layout contract into "
-        "each artifact as a concise AGENTS.md plus an on-demand ARTOO_REFERENCE.md.",
+        "Install: `uv tool install artoo-artifacts` (or zero-install trial: "
+        "`uvx --from artoo-artifacts artoo --version`). With artoo installed, the "
+        "same reference is available offline as `artoo docs <topic>`, and "
+        "`artoo init` writes the layout contract into each artifact as a concise "
+        "AGENTS.md plus an on-demand ARTOO_REFERENCE.md.",
         "",
         "## Guides",
         "",

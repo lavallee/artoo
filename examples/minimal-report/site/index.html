@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minimal Artoo Report</title>
+<meta name="description" content="Minimal Artoo Report — report">
+<link rel="icon" href="lib/artoo-kit/favicon.svg">
+<link rel="stylesheet" href="lib/artoo-kit/tokens.css">
+<link rel="stylesheet" href="lib/artoo-kit/base.css">
+<link rel="stylesheet" href="lib/artoo-kit/article.css">
+<link rel="stylesheet" href="lib/artoo-kit/components.css">
+</head>
+<body>
+<header class="article-masthead">
+  <a class="article-masthead__name" href="index.html">Minimal Artoo Report</a>
+  <span class="article-masthead__label">Artoo artifact</span>
+</header>
+<main class="article" data-claim-anchors>
+  <header class="article-header">
+    <div class="article-kicker">report</div>
+    <h1 class="article-title">Minimal Artoo Report</h1>
+    <p class="article-dek"></p>
+    <p class="article-byline">Published <time datetime="2026-12-12">2026-12-12</time></p>
+  </header>
+  <nav class="toc" aria-label="On this page"><ol>
+      <li><a href="#what-the-evidence-shows">What the evidence shows</a></li>
+      <li><a href="#what-this-means-for-the-reader">What this means for the reader</a></li>
+  </ol></nav>
+<p>A self-contained HTML artifact pairs presentation with private working files. Everything under <code>site/</code> opens directly from a <code>file://</code> URL with no build step or CDN; everything under <code>work/</code> stays behind the deny-by-default deploy firewall.</p>
+<h2 id="what-the-evidence-shows">What the evidence shows</h2>
+<p><code>artoo build</code> compiles this Markdown into <code>site/index.html</code>, validates internal links and <code>artoo-kit</code> class names against the vendored stylesheet, and checks that private files cannot leak into the published tree.</p>
+<h2 id="what-this-means-for-the-reader">What this means for the reader</h2>
+<p>You can ship a reviewable, offline-capable HTML report from any repository while keeping briefs, notebooks, and verification receipts beside the source.</p>
+
+  <footer class="article-colophon">
+    Built as a self-contained artifact with
+    <a href="https://github.com/lavallee/artoo">Artoo</a>.
+  </footer>
+</main>
+
+</body>
+</html>

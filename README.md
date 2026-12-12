@@ -3,6 +3,10 @@
 **Generate and manage artifacts** — self-contained HTML mini-sites that pair
 presentation with the research backing it.
 
+[Live showcase](https://lavallee.github.io/artoo/) · [Features](https://lavallee.github.io/artoo/features.html) · [Diagrams](https://lavallee.github.io/artoo/diagrams.html) · [`llms.txt`](https://lavallee.github.io/artoo/llms.txt) · [`examples/minimal-report`](examples/minimal-report/)
+
+![Rendered contact sheet of examples/minimal-report (phone and desktop widths)](examples/minimal-report-preview.png)
+
 There's a burgeoning practice of getting explanations of systems out of LLMs
 as real pages — with navigation, diagrams, and provenance — instead of
 markdown dumps, and of composing reports from multiple assets. artoo is the
@@ -37,11 +41,19 @@ tool layer for that practice:
   `artoo build` reports a class that vocabulary does not contain. Authoring
   an artifact should never mean reverse-engineering one.
 
+## When not to use artoo
+
+- **Dynamic web apps or multi-user SaaS** — artoo outputs static, offline-first HTML bundles with no server-side database or auth layer.
+- **CMS-driven blogs or marketing sites** — use Hugo, Eleventy, Astro, or a hosted CMS if you want editorial themes, comment threads, or asset pipelines.
+- **Bundled React/Vue/Svelte SPAs** — artoo intentionally avoids Node build toolchains so every `site/` opens directly from `file://`.
+- **Quick scratchpad notes** — if a plain Markdown file is all your reader needs, skip the artifact wrapper.
+
 ## Install
 
 ```bash
-uv tool install artoo-artifacts   # or: pipx install artoo-artifacts
-artoo --version                   # the command is `artoo`
+uv tool install artoo-artifacts             # or: pipx install artoo-artifacts
+uvx --from artoo-artifacts artoo --version  # zero-install trial (note --from artoo-artifacts)
+artoo --version                             # the command is `artoo`
 ```
 
 Research-notebook support activates automatically when
@@ -79,6 +91,8 @@ artoo deploy site/my-report
 for the reader decision, headline claim, evidence boundaries, data vintages,
 licit comparisons, presentation intent, and proof required. It never enters
 the deployable `site/` tree.
+
+Try the self-contained [`examples/minimal-report/`](examples/minimal-report/) artifact and verify the full loop locally with [`examples/run.sh`](examples/run.sh).
 
 ## Authoring without guesswork
 
@@ -374,9 +388,9 @@ exactly how it was made.
 
 ## Status
 
-v0.7.0 — alpha. The manifest format, CLI surface, and plugin entry points
-are young and may change before 1.0. See [DESIGN.md](DESIGN.md) for the
-architecture and [CHANGELOG.md](CHANGELOG.md) for history.
+v0.12.0 — alpha. The manifest format, CLI surface, and plugin entry points
+are still evolving before 1.0. See [DESIGN.md](DESIGN.md) for the
+architecture and [CHANGELOG.md](CHANGELOG.md) (or GitHub Releases) for history.
 
 ## Development
 
