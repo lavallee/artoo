@@ -6,9 +6,18 @@ All notable changes to artoo are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.1] — 2026-12-12
+
 ### Added
 
-- **`artoo edit` opens a deck.** A deck authored as HTML (`form = "deck"` or
+- **Self-verifying Provenance Drawer & 3-artifact examples gallery:** builds
+  now embed a self-verifying provenance drawer summarizing inputs, hashes, and
+  checks, alongside a 3-artifact examples gallery (`minimal-report`,
+  `evidence-brief`, `architecture-guide`) and runnable `examples/run.sh`.
+- **DevEx polish:** synchronized README with non-goals, runnable examples + CI
+  smoke, PEP 561 `py.typed`, and root `llms.txt`.
+- **`[edit] live = true` (#21):** opens pages in Copycat's live mode.
+- **`artoo edit` opens a deck (#22).** A deck authored as HTML (`form = "deck"` or
   `kind = "presentation"`, no `[content]`) is edited on the slide itself, with
   Copycat: text in place, slides added, duplicated, deleted, moved and reordered
   in the overview, acts and short labels, speaker notes, the agent briefed on the
@@ -27,7 +36,9 @@ All notable changes to artoo are documented here. The format follows
 
 ### Fixed
 
-- **The deck scaffold no longer writes a NUL byte.** `--deck-print-id` in a new
+- **Build manifest stamping (#23):** `artoo build` now stamps the updated date
+  without rewriting host tables in `artoo.toml`.
+- **The deck scaffold no longer writes a NUL byte (#22).** `--deck-print-id` in a new
   deck's `<style>` was meant to end with the CSS escape `\00b7` (a middle dot);
   the template's unescaped backslash wrote a NUL character and `b7` instead, so the
   printed foot was wrong and the file was not plain text. Decks already scaffolded

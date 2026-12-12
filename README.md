@@ -399,7 +399,7 @@ exactly how it was made.
 
 ## Status
 
-v0.12.0 — alpha. The manifest format, CLI surface, and plugin entry points
+v0.12.1 — alpha. The manifest format, CLI surface, and plugin entry points
 are still evolving before 1.0. See [DESIGN.md](DESIGN.md) for the
 architecture and [CHANGELOG.md](CHANGELOG.md) (or GitHub Releases) for history.
 
