@@ -11,6 +11,7 @@ from pathlib import Path
 from . import __version__
 from . import blocks as blocks_mod
 from . import libraries
+from . import provenance as provenance_mod
 from . import sourcemap as sourcemap_mod
 from .generators.notebook_report import markdown
 from .manifest import Manifest
@@ -223,10 +224,12 @@ def _head(
     diagrams: bool = False,
     meta: dict[str, str] | None = None,
     styles: list[str] | None = None,
+    drawer: bool = False,
 ) -> str:
     meta = meta or {}
     extra = "".join(f'<link rel="stylesheet" href="{html.escape(href, quote=True)}">\n'
                     for href in styles or [])
+    drawer_style = provenance_mod.DRAWER_STYLE + "\n" if drawer else ""
     plain = meta.get("description") or m.description or f"{title} — {m.kind}"
     description = html.escape(plain, quote=True)
     return f"""<head>
@@ -239,7 +242,7 @@ def _head(
 <link rel="stylesheet" href="lib/artoo-kit/base.css">
 <link rel="stylesheet" href="lib/artoo-kit/article.css">
 <link rel="stylesheet" href="lib/artoo-kit/components.css">
-{DIAGRAM_STYLES + chr(10) if diagrams else ""}{extra}</head>"""
+{DIAGRAM_STYLES + chr(10) if diagrams else ""}{extra}{drawer_style}</head>"""
 
 
 def _html_open(m: Manifest) -> str:
@@ -307,7 +310,13 @@ def _header_marks(
 
 
 def _article(
-    m: Manifest, source: str, ctx: blocks_mod.Context, pmap: sourcemap_mod.PageMap | None = None
+    m: Manifest,
+    source: str,
+    ctx: blocks_mod.Context,
+    pmap: sourcemap_mod.PageMap | None = None,
+    *,
+    source_file: str = "",
+    provenance_drawer: bool = True,
 ) -> str:
     meta, source, attrs = _header_marks(m, source, pmap, "artifact.title")
     title = _title(source, m.title)
@@ -317,9 +326,14 @@ def _article(
     if diagrams:
         scripts = "\n".join(part for part in (DIAGRAM_SCRIPTS, scripts) if part)
     scripts = _scripts(ctx, scripts)
+    drawer = (
+        provenance_mod.render_drawer(m, source_file=source_file) + "\n"
+        if provenance_drawer
+        else ""
+    )
     return f"""<!doctype html>
 {_html_open(m)}
-{_head(m, title, diagrams, meta, ctx.styles)}
+{_head(m, title, diagrams, meta, ctx.styles, drawer=provenance_drawer)}
 <body>
 <header class="article-masthead">
   <a class="article-masthead__name" href="index.html"{attrs["masthead"]}>{html.escape(m.title)}</a>
@@ -340,7 +354,7 @@ def _article(
     <a href="https://github.com/lavallee/artoo">Artoo</a>.
   </footer>
 </main>
-{scripts}
+{drawer}{scripts}
 </body>
 </html>
 """
@@ -357,6 +371,9 @@ def _collection_page(
     position: int,
     ctx: blocks_mod.Context,
     pmap: sourcemap_mod.PageMap | None = None,
+    *,
+    source_file: str = "",
+    provenance_drawer: bool = True,
 ) -> str:
     """One page of a collection. ``pages`` holds (slug, navigation label) in order."""
     slug, label = pages[position]
@@ -368,6 +385,11 @@ def _collection_page(
     if diagrams:
         scripts = "\n".join(part for part in (DIAGRAM_SCRIPTS, scripts) if part)
     block_scripts = _scripts(ctx)
+    drawer = (
+        provenance_mod.render_drawer(m, source_file=source_file) + "\n"
+        if provenance_drawer
+        else ""
+    )
     nav = "\n".join(
         "  <a{} href=\"{}\">{}</a>".format(
             ' aria-current="page"' if index == position else "",
@@ -385,7 +407,7 @@ def _collection_page(
         pager.append(f'<a rel="next" href="{_page_href(following[0])}">{html.escape(following[1])} →</a>')
     return f"""<!doctype html>
 {_html_open(m)}
-{_head(m, title, diagrams, meta, ctx.styles)}
+{_head(m, title, diagrams, meta, ctx.styles, drawer=provenance_drawer)}
 <body>
 <nav class="site-nav" aria-label="Collection">
   <a class="brand" href="index.html"{attrs["masthead"]}>{html.escape(m.title)}</a>
@@ -408,7 +430,7 @@ def _collection_page(
   <nav class="collection-pager" aria-label="Previous and next pages">{' '.join(pager)}</nav>
   <footer class="article-colophon">Part of {html.escape(m.title)}.</footer>
 </main>
-{block_scripts}
+{drawer}{block_scripts}
 <script src="lib/artoo-kit/kit.js"></script>
 {scripts}
 </body>
@@ -436,10 +458,13 @@ def _write_sourcemap(
     return [f"source map: {blocks} block(s) on {len(maps)} page(s) → {path.relative_to(m.dir)}", *notes], problems
 
 
-def render(m: Manifest, *, dry_run: bool = False) -> RenderResult:
+def render(
+    m: Manifest, *, dry_run: bool = False, provenance_drawer: bool | None = None
+) -> RenderResult:
     """Render declared Markdown content; a manifest without it keeps raw HTML."""
     if not m.content_source and not m.content_pages:
         return RenderResult("skipped")
+    show_drawer = m.content_provenance_drawer if provenance_drawer is None else provenance_drawer
     if m.effective_form not in {"article", "collection"}:
         return RenderResult(
             "error",
@@ -461,7 +486,14 @@ def render(m: Manifest, *, dry_run: bool = False) -> RenderResult:
         ctx = _context(m, m.content_source)
         clean, origins = sourcemap_mod.split(source.read_text(encoding="utf-8"), m.content_source)
         pmap = sourcemap_mod.PageMap(m.content_source, origins) if m.content_sourcemap else None
-        rendered = _article(m, clean, ctx, pmap)
+        rendered = _article(
+            m,
+            clean,
+            ctx,
+            pmap,
+            source_file=m.content_source,
+            provenance_drawer=show_drawer,
+        )
         if ctx.diagnostics:
             return RenderResult("error", problems=ctx.diagnostics)
         if dry_run:
@@ -523,7 +555,16 @@ def render(m: Manifest, *, dry_run: bool = False) -> RenderResult:
         name = "index.html" if path.stem == "index" else f"{path.stem}.html"
         ctx = _context(m, f"{prefix}/{path.name}")
         pmap = sourcemap_mod.PageMap(f"{prefix}/{path.name}", origins) if m.content_sourcemap else None
-        rendered = _collection_page(m, clean, pages, position, ctx, pmap)
+        rendered = _collection_page(
+            m,
+            clean,
+            pages,
+            position,
+            ctx,
+            pmap,
+            source_file=f"{prefix}/{path.name}",
+            provenance_drawer=show_drawer,
+        )
         rendered_pages.append((m.site_dir / name, rendered, ctx))
         if pmap is not None:
             pmap.collect_texts(rendered)

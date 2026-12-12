@@ -1,0 +1,8 @@
+{
+  "contract": "artoo-content/1",
+  "files": [
+    "site/firewall.html",
+    "site/index.html",
+    "site/pipeline.html"
+  ]
+}

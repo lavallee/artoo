@@ -10,6 +10,100 @@
 <link rel="stylesheet" href="lib/artoo-kit/base.css">
 <link rel="stylesheet" href="lib/artoo-kit/article.css">
 <link rel="stylesheet" href="lib/artoo-kit/components.css">
+<style data-artoo-provenance-drawer-style>
+.artoo-drawer {
+  position: fixed;
+  right: var(--sp-4, 1rem);
+  bottom: var(--sp-4, 1rem);
+  z-index: 40;
+  font-family: var(--font-ui);
+  font-size: var(--text-xs, 0.75rem);
+  color: var(--text);
+  max-width: calc(100vw - var(--sp-8, 2rem));
+}
+.artoo-drawer__pill {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2, 0.5rem);
+  padding: var(--sp-1, 0.25rem) var(--sp-3, 0.75rem);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border-strong);
+  user-select: none;
+  line-height: var(--leading-normal, 1.5);
+}
+.artoo-drawer__pill::-webkit-details-marker { display: none; }
+.artoo-drawer__pill:hover,
+.artoo-drawer[open] .artoo-drawer__pill {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.artoo-drawer__pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.artoo-drawer__panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--sp-2, 0.5rem));
+  width: min(22rem, calc(100vw - var(--sp-8, 2rem)));
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius, 8px);
+  padding: var(--sp-4, 1rem);
+  line-height: var(--leading-normal, 1.5);
+}
+.artoo-drawer__title {
+  font-weight: 600;
+  color: var(--text);
+  margin: 0 0 var(--sp-2, 0.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2, 0.5rem);
+}
+.artoo-drawer__title code,
+.artoo-drawer__meta code {
+  font-family: var(--font-numeric);
+  background: var(--code-bg);
+  padding: 0 var(--sp-1, 0.25rem);
+  border-radius: var(--radius-sm, 4px);
+  word-break: break-word;
+}
+.artoo-drawer__meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--sp-1, 0.25rem) var(--sp-3, 0.75rem);
+  margin: 0 0 var(--sp-3, 0.75rem);
+}
+.artoo-drawer__meta dt {
+  color: var(--muted);
+  font-weight: 500;
+}
+.artoo-drawer__meta dd {
+  margin: 0;
+  color: var(--text);
+  min-width: 0;
+}
+.artoo-drawer__footer {
+  padding-top: var(--sp-2, 0.5rem);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}
+.artoo-drawer__footer a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.artoo-drawer__footer a:hover {
+  text-decoration: underline;
+}
+@media print {
+  .artoo-drawer { display: none; }
+}
+</style>
 </head>
 <body>
 <header class="article-masthead">
@@ -38,6 +132,19 @@
     <a href="https://github.com/lavallee/artoo">Artoo</a>.
   </footer>
 </main>
+<details class="artoo-drawer no-print" data-artoo-provenance-drawer>
+  <summary class="artoo-drawer__pill">Provenance · built with artoo</summary>
+  <div class="artoo-drawer__panel" role="region" aria-label="Artifact provenance">
+    <div class="artoo-drawer__title">Minimal Artoo Report <code>minimal-report</code></div>
+    <dl class="artoo-drawer__meta">
+      <dt>Built</dt><dd><time datetime="2026-12-12T18:16:52Z">2026-12-12T18:16:52Z</time></dd>
+      <dt>Revision</dt><dd><code>b45c394</code></dd>
+      <dt>Source</dt><dd><code>content.md</code></dd>
+      <dt>Command</dt><dd><code>artoo build</code></dd>
+    </dl>
+    <div class="artoo-drawer__footer">Self-contained artifact · <a href="https://lavallee.github.io/artoo/" rel="noopener noreferrer">artoo 0.12.0</a></div>
+  </div>
+</details>
 
 </body>
 </html>

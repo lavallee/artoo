@@ -30,7 +30,13 @@ class BuildResult:
     contact_sheet: str = ""  # every page at both widths in one image, when the browser ran
 
 
-def build(m: Manifest, *, dry_run: bool = False, browser: str = "never") -> BuildResult:
+def build(
+    m: Manifest,
+    *,
+    dry_run: bool = False,
+    browser: str = "never",
+    provenance_drawer: bool | None = None,
+) -> BuildResult:
     """Run ``[build] commands`` from the artifact directory, then firewall-check.
 
     Build commands refresh generated inputs (exports, data snapshots). They
@@ -88,7 +94,9 @@ def build(m: Manifest, *, dry_run: bool = False, browser: str = "never") -> Buil
     else:
         result.provenance = "provenance projection skipped (dry run)"
 
-    rendered = content_mod.render(m, dry_run=dry_run)
+    rendered = content_mod.render(
+        m, dry_run=dry_run, provenance_drawer=provenance_drawer
+    )
     result.generated.extend(str(path.relative_to(m.dir)) for path in rendered.written)
     result.problems.extend(rendered.problems)
     result.notes.extend(rendered.notes)
@@ -124,7 +132,7 @@ def build(m: Manifest, *, dry_run: bool = False, browser: str = "never") -> Buil
         if m.updated != today:
             prior_updated = m.updated
             m.updated = today
-            refreshed = content_mod.render(m)
+            refreshed = content_mod.render(m, provenance_drawer=provenance_drawer)
             if refreshed.problems:
                 m.updated = prior_updated
                 result.ok = False

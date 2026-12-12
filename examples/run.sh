@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runnable end-to-end smoke test for the artoo minimal example.
+# Runnable end-to-end smoke test for the artoo 3-artifact examples gallery.
 # Works against either an installed `artoo` or a custom binary via ARTOO_BIN.
 set -euo pipefail
 
@@ -12,16 +12,26 @@ trap 'rm -rf "$TMP"' EXIT
 echo "== artoo --version =="
 "$ARTOO" --version
 
-echo "== build & verify examples/minimal-report (in temp copy) =="
-cp -R "$REPO/examples/minimal-report" "$TMP/minimal-report"
-"$ARTOO" build "$TMP/minimal-report" --no-browser
-"$ARTOO" verify "$TMP/minimal-report"
-"$ARTOO" status "$TMP/minimal-report" --json > "$TMP/status.json"
-grep -q '"ok": true' "$TMP/status.json"
+for example in minimal-report evidence-brief architecture-guide; do
+  echo "== build & verify examples/$example (in temp copy) =="
+  cp -R "$REPO/examples/$example" "$TMP/$example"
+  "$ARTOO" build "$TMP/$example" --no-browser
+  "$ARTOO" verify "$TMP/$example"
+  "$ARTOO" status "$TMP/$example" --json > "$TMP/$example-status.json"
+  grep -q '"ok": true' "$TMP/$example-status.json"
+  grep -q 'data-artoo-provenance-drawer' "$TMP/$example/site/index.html"
+done
+
+echo "== verify --no-provenance-drawer escape hatch =="
+"$ARTOO" build "$TMP/minimal-report" --no-browser --no-provenance-drawer
+if grep -q 'data-artoo-provenance-drawer' "$TMP/minimal-report/site/index.html"; then
+  echo "ERROR: --no-provenance-drawer did not omit drawer" >&2
+  exit 1
+fi
 
 echo "== scaffold & build fresh artifact =="
 "$ARTOO" init "$TMP/fresh-report" --kind report --form article --title "Fresh Smoke Report"
 "$ARTOO" build "$TMP/fresh-report" --no-browser
 "$ARTOO" status "$TMP/fresh-report" --json | grep -q '"ok": true'
 
-echo "All artoo example checks passed."
+echo "All artoo gallery example checks passed."

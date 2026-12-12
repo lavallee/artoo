@@ -141,3 +141,112 @@ def test_data_json_problems(artifact):
     problems = provenance.data_json_problems(artifact.site_dir)
     assert len(problems) == 1
     assert "bad.json" in problems[0]
+
+
+def test_provenance_drawer_renders_in_article_and_passes_lint(artifact):
+    from artoo import build
+
+    result = build.build(artifact)
+    assert result.ok, result.problems
+    assert result.warnings == []
+    page = (artifact.site_dir / "index.html").read_text(encoding="utf-8")
+    assert "data-artoo-provenance-drawer" in page
+    assert "data-artoo-provenance-drawer-style" in page
+    assert "Provenance · built with artoo" in page
+    assert artifact.title in page
+    assert f"<code>{artifact.slug}</code>" in page
+    assert "<code>content.md</code>" in page
+    assert "<code>artoo build</code>" in page
+    assert "https://lavallee.github.io/artoo/" in page
+
+
+def test_provenance_drawer_escapes_html_safely(artifact):
+    artifact.title = '<script>alert("xss")</script> & "Quotes"'
+    artifact.build_commands = ['echo "<b>unsafe</b>"']
+    drawer = provenance.render_drawer(
+        artifact,
+        source_file="content/<unsafe>.md",
+        built_at="2026-12-12T18:00:00Z",
+        git_rev="<abc123>",
+    )
+    assert "<script>" not in drawer
+    assert "<b>unsafe</b>" not in drawer
+    assert "<unsafe>" not in drawer
+    assert "<abc123>" not in drawer
+    assert "&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt; &amp; &quot;Quotes&quot;" in drawer
+    assert "&lt;b&gt;unsafe&lt;/b&gt;" in drawer
+    assert "&lt;unsafe&gt;" in drawer
+    assert "&lt;abc123&gt;" in drawer
+
+
+def test_provenance_drawer_respects_manifest_opt_out_and_cli_override(artifact):
+    from click.testing import CliRunner
+
+    from artoo import build, cli, manifest as manifest_mod
+
+    # Default manifest serialization stays clean (does not emit provenance_drawer = true).
+    assert "provenance_drawer" not in manifest_mod.dumps(artifact)
+
+    # Manifest opt-out round-trips cleanly and omits drawer + style.
+    artifact.content_provenance_drawer = False
+    artifact.save()
+    reloaded = manifest_mod.load(artifact.dir)
+    assert reloaded.content_provenance_drawer is False
+    result = build.build(reloaded)
+    assert result.ok, result.problems
+    page = (reloaded.site_dir / "index.html").read_text(encoding="utf-8")
+    assert "data-artoo-provenance-drawer" not in page
+    assert "data-artoo-provenance-drawer-style" not in page
+
+    runner = CliRunner()
+    # CLI --provenance-drawer overrides manifest opt-out.
+    cli_on = runner.invoke(
+        cli.main, ["build", str(reloaded.dir), "--no-browser", "--provenance-drawer"]
+    )
+    assert cli_on.exit_code == 0, cli_on.output
+    assert "data-artoo-provenance-drawer" in (reloaded.site_dir / "index.html").read_text(
+        encoding="utf-8"
+    )
+
+    # CLI --no-provenance-drawer overrides default on.
+    reloaded.content_provenance_drawer = True
+    reloaded.save()
+    cli_off = runner.invoke(
+        cli.main, ["build", str(reloaded.dir), "--no-browser", "--no-provenance-drawer"]
+    )
+    assert cli_off.exit_code == 0, cli_off.output
+    assert "data-artoo-provenance-drawer" not in (reloaded.site_dir / "index.html").read_text(
+        encoding="utf-8"
+    )
+
+
+def test_provenance_drawer_renders_on_collection_pages_with_git_rev(tmp_path):
+    import subprocess
+
+    from artoo import build, scaffold
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.email", "test@example.com"], cwd=repo, check=True)
+    subprocess.run(["git", "config", "user.name", "Test"], cwd=repo, check=True)
+
+    guide = scaffold.init_artifact(repo / "guide", title="Ops Guide", kind="reference-guide")
+    subprocess.run(["git", "add", "."], cwd=repo, check=True)
+    subprocess.run(["git", "commit", "-q", "-m", "init"], cwd=repo, check=True)
+    expected_rev = subprocess.run(
+        ["git", "rev-parse", "--short", "HEAD"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.strip()
+
+    result = build.build(guide)
+    assert result.ok, result.problems
+    index_html = (guide.site_dir / "index.html").read_text(encoding="utf-8")
+    evidence_html = (guide.site_dir / "evidence.html").read_text(encoding="utf-8")
+    assert f"<code>{expected_rev}</code>" in index_html
+    assert "<code>content/index.md</code>" in index_html
+    assert f"<code>{expected_rev}</code>" in evidence_html
+    assert "<code>content/evidence.md</code>" in evidence_html

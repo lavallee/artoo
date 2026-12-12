@@ -3,7 +3,7 @@
 **Generate and manage artifacts** — self-contained HTML mini-sites that pair
 presentation with the research backing it.
 
-[Live showcase](https://lavallee.github.io/artoo/) · [Features](https://lavallee.github.io/artoo/features.html) · [Diagrams](https://lavallee.github.io/artoo/diagrams.html) · [`llms.txt`](https://lavallee.github.io/artoo/llms.txt) · [`examples/minimal-report`](examples/minimal-report/)
+[Live showcase](https://lavallee.github.io/artoo/) · [Features](https://lavallee.github.io/artoo/features.html) · [Diagrams](https://lavallee.github.io/artoo/diagrams.html) · [`llms.txt`](https://lavallee.github.io/artoo/llms.txt) · [Examples gallery](examples/)
 
 ![Rendered contact sheet of examples/minimal-report (phone and desktop widths)](examples/minimal-report-preview.png)
 
@@ -92,7 +92,7 @@ for the reader decision, headline claim, evidence boundaries, data vintages,
 licit comparisons, presentation intent, and proof required. It never enters
 the deployable `site/` tree.
 
-Try the self-contained [`examples/minimal-report/`](examples/minimal-report/) artifact and verify the full loop locally with [`examples/run.sh`](examples/run.sh).
+Explore the 3-artifact [examples gallery](examples/) ([`minimal-report`](examples/minimal-report/), [`evidence-brief`](examples/evidence-brief/), and [`architecture-guide`](examples/architecture-guide/)) and verify the full loop locally with [`examples/run.sh`](examples/run.sh).
 
 ## Authoring without guesswork
 
@@ -291,6 +291,17 @@ without becoming core dependencies. See `artoo docs code-maps` and
 `artoo docs artoo-map`.
 
 ## Evidence and provenance roundtrip
+
+### Self-verifying Provenance Drawer
+
+Every generated article and collection page includes a subtle, zero-JS floating
+pill (**Provenance · built with artoo**) that toggles an inline drawer showing
+the artifact's title and slug, UTC build timestamp, short git revision (when
+built inside a repository), source files, build command, and a link to
+`https://lavallee.github.io/artoo/`. Styled exclusively with `artoo-kit` CSS
+tokens, it adapts to every theme and look and hides automatically in print.
+Omit it for minimal embeds via `artoo build --no-provenance-drawer` or
+`[content] provenance_drawer = false` in `artifact.toml`.
 
 Provider-neutral evidence can be declared directly:
 

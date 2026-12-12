@@ -16,11 +16,14 @@ policy refusal is a skip with a note. Artoo core works without Flip installed.
 
 from __future__ import annotations
 
+import html
 import json
+import subprocess
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 
-from . import flip_read
+from . import __version__, flip_read
 from .manifest import Manifest
 
 DATA_DIR = "data"
@@ -333,3 +336,167 @@ def staleness(m: Manifest) -> dict:
             ),
         }
     return {"state": "fresh", "detail": f"render matches notebook {live.get('updated')}"}
+
+
+# -- self-contained provenance drawer -----------------------------------------
+
+ARTOO_HOMEPAGE = "https://lavallee.github.io/artoo/"
+
+DRAWER_STYLE = """<style data-artoo-provenance-drawer-style>
+.artoo-drawer {
+  position: fixed;
+  right: var(--sp-4, 1rem);
+  bottom: var(--sp-4, 1rem);
+  z-index: 40;
+  font-family: var(--font-ui);
+  font-size: var(--text-xs, 0.75rem);
+  color: var(--text);
+  max-width: calc(100vw - var(--sp-8, 2rem));
+}
+.artoo-drawer__pill {
+  list-style: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2, 0.5rem);
+  padding: var(--sp-1, 0.25rem) var(--sp-3, 0.75rem);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border-strong);
+  user-select: none;
+  line-height: var(--leading-normal, 1.5);
+}
+.artoo-drawer__pill::-webkit-details-marker { display: none; }
+.artoo-drawer__pill:hover,
+.artoo-drawer[open] .artoo-drawer__pill {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.artoo-drawer__pill:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.artoo-drawer__panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--sp-2, 0.5rem));
+  width: min(22rem, calc(100vw - var(--sp-8, 2rem)));
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius, 8px);
+  padding: var(--sp-4, 1rem);
+  line-height: var(--leading-normal, 1.5);
+}
+.artoo-drawer__title {
+  font-weight: 600;
+  color: var(--text);
+  margin: 0 0 var(--sp-2, 0.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2, 0.5rem);
+}
+.artoo-drawer__title code,
+.artoo-drawer__meta code {
+  font-family: var(--font-numeric);
+  background: var(--code-bg);
+  padding: 0 var(--sp-1, 0.25rem);
+  border-radius: var(--radius-sm, 4px);
+  word-break: break-word;
+}
+.artoo-drawer__meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--sp-1, 0.25rem) var(--sp-3, 0.75rem);
+  margin: 0 0 var(--sp-3, 0.75rem);
+}
+.artoo-drawer__meta dt {
+  color: var(--muted);
+  font-weight: 500;
+}
+.artoo-drawer__meta dd {
+  margin: 0;
+  color: var(--text);
+  min-width: 0;
+}
+.artoo-drawer__footer {
+  padding-top: var(--sp-2, 0.5rem);
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+}
+.artoo-drawer__footer a {
+  color: var(--accent);
+  text-decoration: none;
+}
+.artoo-drawer__footer a:hover {
+  text-decoration: underline;
+}
+@media print {
+  .artoo-drawer { display: none; }
+}
+</style>"""
+
+
+def git_revision(directory: Path) -> str:
+    """Short git revision for ``directory``, or ``""`` when unavailable."""
+    try:
+        proc = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=directory,
+            capture_output=True,
+            text=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    if proc.returncode != 0:
+        return ""
+    return proc.stdout.strip()
+
+
+def render_drawer(
+    m: Manifest,
+    *,
+    source_file: str = "",
+    built_at: str | None = None,
+    git_rev: str | None = None,
+) -> str:
+    """Render the self-contained, zero-JS Provenance Drawer for a generated page."""
+    timestamp = built_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    rev = git_rev if git_rev is not None else (git_revision(m.dir) if m.path is not None else "")
+    sources: list[str] = []
+    for candidate in (source_file, m.evidence_source, m.notebook):
+        if candidate and candidate not in sources:
+            sources.append(candidate)
+    command = " && ".join(m.build_commands) if m.build_commands else "artoo build"
+
+    rows = [
+        f'      <dt>Built</dt><dd><time datetime="{html.escape(timestamp, quote=True)}">'
+        f"{html.escape(timestamp)}</time></dd>",
+    ]
+    if rev:
+        rows.append(f"      <dt>Revision</dt><dd><code>{html.escape(rev)}</code></dd>")
+    if sources:
+        escaped_sources = ", ".join(f"<code>{html.escape(item)}</code>" for item in sources)
+        rows.append(f"      <dt>Source</dt><dd>{escaped_sources}</dd>")
+    rows.append(f"      <dt>Command</dt><dd><code>{html.escape(command)}</code></dd>")
+
+    rows_html = "\n".join(rows)
+    return (
+        '<details class="artoo-drawer no-print" data-artoo-provenance-drawer>\n'
+        '  <summary class="artoo-drawer__pill">Provenance · built with artoo</summary>\n'
+        '  <div class="artoo-drawer__panel" role="region" aria-label="Artifact provenance">\n'
+        f'    <div class="artoo-drawer__title">{html.escape(m.title)} '
+        f"<code>{html.escape(m.slug)}</code></div>\n"
+        '    <dl class="artoo-drawer__meta">\n'
+        f"{rows_html}\n"
+        "    </dl>\n"
+        '    <div class="artoo-drawer__footer">'
+        "Self-contained artifact · "
+        f'<a href="{ARTOO_HOMEPAGE}" rel="noopener noreferrer">artoo {html.escape(__version__)}</a>'
+        "</div>\n"
+        "  </div>\n"
+        "</details>"
+    )

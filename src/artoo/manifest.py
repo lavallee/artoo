@@ -65,6 +65,8 @@ class Manifest:
     # work/artoo-sourcemap.json, the map an in-page editor reads instead of
     # matching rendered text back to Markdown.
     content_sourcemap: bool = False
+    # Opt-out: inject a subtle Provenance Drawer pill into generated HTML reports.
+    content_provenance_drawer: bool = True
     data_packs: list[dict] = field(default_factory=list)
     evidence_source: str = ""
     notebook: str = ""
@@ -300,6 +302,8 @@ def dumps(m: Manifest) -> str:
         content_pairs.append(("order", m.content_order))
     if m.content_sourcemap:
         content_pairs.append(("sourcemap", True))
+    if not m.content_provenance_drawer:
+        content_pairs.append(("provenance_drawer", False))
     if content_pairs:
         blocks.append(_table("content", content_pairs))
 
@@ -400,6 +404,7 @@ def loads(text: str) -> Manifest:
         content_pages=content.get("pages", ""),
         content_order=list(content.get("order", [])),
         content_sourcemap=bool(content.get("sourcemap", False)),
+        content_provenance_drawer=bool(content.get("provenance_drawer", True)),
         data_packs=[dict(x) for x in data.get("data", [])],
         evidence_source=evidence.get("source", ""),
         notebook=research.get("notebook", ""),

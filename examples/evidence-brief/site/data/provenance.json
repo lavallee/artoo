@@ -1,0 +1,38 @@
+{
+  "contract": "artoo-evidence/1",
+  "sources": [
+    {
+      "id": "S1",
+      "title": "Artoo local build inspection (minimal-report site/ tree)",
+      "grade": "primary",
+      "url": "https://github.com/lavallee/artoo"
+    },
+    {
+      "id": "S2",
+      "title": "HTTP Archive Web Almanac — Page Weight & Third-Party Requests",
+      "grade": "secondary",
+      "url": "https://almanac.httparchive.org/"
+    }
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "text": "A minimal Artoo article with vendored artoo-kit stylesheets ships in under 40 KB total with zero external network requests.",
+      "status": "supported",
+      "load_bearing": true,
+      "sources": [
+        "S1"
+      ]
+    },
+    {
+      "id": "C2",
+      "text": "Eliminating external CDNs and web fonts removes the primary failure mode when opening archived reports from file:// URLs or air-gapped environments.",
+      "status": "supported",
+      "load_bearing": true,
+      "sources": [
+        "S1",
+        "S2"
+      ]
+    }
+  ]
+}

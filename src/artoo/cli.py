@@ -358,8 +358,20 @@ def status(path: Path | None, as_json: bool):
     default=None,
     help="Run or skip Chromium checks, overriding [verify] browser (default: auto).",
 )
+@click.option(
+    "--provenance-drawer/--no-provenance-drawer",
+    "provenance_drawer",
+    default=None,
+    help="Include or omit the floating Provenance Drawer, overriding [content] provenance_drawer.",
+)
 @click.option("--json", "as_json", is_flag=True, help="Emit machine-readable JSON.")
-def build_cmd(path: Path | None, dry_run: bool, use_browser: bool | None, as_json: bool):
+def build_cmd(
+    path: Path | None,
+    dry_run: bool,
+    use_browser: bool | None,
+    provenance_drawer: bool | None,
+    as_json: bool,
+):
     """Run the artifact's build commands, then verify the site.
 
     Browser checks run after static checks pass, as [verify] browser says:
@@ -371,7 +383,9 @@ def build_cmd(path: Path | None, dry_run: bool, use_browser: bool | None, as_jso
     policy = m.verify_browser
     if use_browser is not None:
         policy = "always" if use_browser else "never"
-    result = build_mod.build(m, dry_run=dry_run, browser=policy)
+    result = build_mod.build(
+        m, dry_run=dry_run, browser=policy, provenance_drawer=provenance_drawer
+    )
 
     if as_json:
         click.echo(
