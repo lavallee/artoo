@@ -5,6 +5,8 @@ presentation with the research backing it.
 
 [Live showcase](https://lavallee.github.io/artoo/) · [Features](https://lavallee.github.io/artoo/features.html) · [Diagrams](https://lavallee.github.io/artoo/diagrams.html) · [`llms.txt`](https://lavallee.github.io/artoo/llms.txt) · [Examples gallery](examples/)
 
+![artoo CLI demo](docs/demo.gif)
+
 ![Rendered contact sheet of examples/minimal-report (phone and desktop widths)](examples/minimal-report-preview.png)
 
 There's a burgeoning practice of getting explanations of systems out of LLMs
