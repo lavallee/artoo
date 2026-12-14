@@ -34,8 +34,91 @@ def test_static_reports_missing_files_anchors_duplicate_ids_and_remote_runtime(a
     )
     problems = verify.static(artifact).problems
     assert any("repeats id" in problem for problem in problems)
-    assert any("loads https://x.test" in problem for problem in problems)
+    assert any(
+        "loads https://x.test" in problem and "[verify] allow_remote" in problem
+        for problem in problems
+    )
     assert any("references missing" in problem for problem in problems)
+
+
+def test_static_allow_remote_allows_matching_origin_and_prefix(artifact):
+    artifact.verify_allow_remote = [
+        "https://www.googletagmanager.com/",
+        "HTTPS://CDN.Example.COM/a",
+        "https://assets.example.com/lib/",
+    ]
+    _raw(
+        artifact,
+        '<!doctype html><html><head>'
+        '<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-123"></script>'
+        '<script src="https://cdn.example.com/a"></script>'
+        '<script src="https://cdn.example.com/a?v=2"></script>'
+        '<script src="https://cdn.example.com/a/widget.js"></script>'
+        '<script src="https://assets.example.com/lib/chart.js"></script>'
+        "</head><body></body></html>",
+    )
+    result = verify.static(artifact)
+    assert result.ok, result.problems
+
+
+@pytest.mark.parametrize(
+    ("allow_remote", "remote_url"),
+    [
+        # Subdomain spoofing defense
+        (["https://example.com"], "https://example.com.evil.com/app.js"),
+        (["https://example.com/"], "https://example.com.evil.com/app.js"),
+        # Scheme and port mismatch
+        (["https://example.com"], "http://example.com/app.js"),
+        (["https://example.com"], "https://example.com:8443/app.js"),
+        # Protocol-relative URL must not match https:// allowlist
+        (["https://example.com"], "//example.com/app.js"),
+        # Path-prefix boundary defense
+        (["https://cdn.example.com/a"], "https://cdn.example.com/ab"),
+        (["https://cdn.example.com/a"], "https://cdn.example.com/ab/file.js"),
+        (["https://cdn.example.com/a/"], "https://cdn.example.com/a"),
+        (["https://cdn.example.com/a/"], "https://cdn.example.com/ab"),
+        # Path traversal defense
+        (["https://cdn.example.com/a/"], "https://cdn.example.com/a/../secret.js"),
+    ],
+)
+def test_static_allow_remote_denies_spoofed_and_non_matching_urls(
+    artifact, allow_remote, remote_url
+):
+    artifact.verify_allow_remote = allow_remote
+    _raw(
+        artifact,
+        f'<!doctype html><html><head><script src="{remote_url}"></script></head><body></body></html>',
+    )
+    result = verify.static(artifact)
+    assert not result.ok
+    assert any(
+        f"loads {remote_url} at runtime" in problem and "[verify] allow_remote" in problem
+        for problem in result.problems
+    )
+
+
+def test_static_allow_remote_applies_to_css_and_js(artifact):
+    artifact.verify_allow_remote = ["https://fonts.example.com/"]
+    (artifact.site_dir / "style.css").write_text(
+        '@import url("https://fonts.example.com/inter.css");\n'
+    )
+    (artifact.site_dir / "app.js").write_text(
+        'fetch("https://fonts.example.com/data.json");\n'
+    )
+    _raw(
+        artifact,
+        '<!doctype html><html><head>'
+        '<link rel="stylesheet" href="style.css">'
+        '<script src="app.js"></script>'
+        "</head><body></body></html>",
+    )
+    assert verify.static(artifact).ok
+
+    (artifact.site_dir / "app.js").write_text(
+        'fetch("https://fonts.example.com.evil.com/data.json");\n'
+    )
+    problems = verify.static(artifact).problems
+    assert any("fetches a remote runtime resource" in p and "[verify] allow_remote" in p for p in problems)
 
 
 def test_static_warns_without_turning_review_prompts_into_failures(artifact):

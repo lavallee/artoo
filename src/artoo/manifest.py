@@ -13,6 +13,7 @@ import tomllib
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 MANIFEST_NAME = "artifact.toml"
 
@@ -42,6 +43,23 @@ _KIND_FORMS = {
 }
 
 _JS_GLOBAL = re.compile(r"^[A-Za-z_$][\w$]*$")
+
+
+def _valid_remote_prefix(entry: object) -> bool:
+    """Return True if *entry* is a valid http(s) origin or URL prefix."""
+    if not isinstance(entry, str) or not entry or any(c.isspace() for c in entry):
+        return False
+    parsed = urlsplit(entry)
+    if parsed.scheme.lower() not in {"http", "https"}:
+        return False
+    if not parsed.netloc or "*" in parsed.netloc:
+        return False
+    try:
+        hostname = parsed.hostname
+        _ = parsed.port
+    except ValueError:
+        return False
+    return bool(hostname)
 
 
 @dataclass
@@ -95,9 +113,11 @@ class Manifest:
     workers: dict = field(default_factory=dict)
     # Verification policy. `browser` is "auto" (run Chromium checks when
     # Playwright is present), "always" (fail without it) or "never". `allow`
-    # names design-lint rules this artifact deliberately breaks.
+    # names design-lint rules this artifact deliberately breaks. `allow_remote`
+    # lists http(s) origins or URL prefixes allowed at runtime (e.g. analytics).
     verify_browser: str = "auto"
     verify_allow: list[str] = field(default_factory=list)
+    verify_allow_remote: list[str] = field(default_factory=list)
     # A named set of kit token overrides; "" is the kit default.
     look: str = ""
     libraries: list[dict] = field(default_factory=list)
@@ -141,6 +161,14 @@ class Manifest:
             )
         if not all(isinstance(rule, str) for rule in self.verify_allow):
             problems.append("verify.allow must be a list of lint rule names")
+        if not isinstance(self.verify_allow_remote, list):
+            problems.append("verify.allow_remote must be a list of http(s) origin or URL prefixes")
+        else:
+            for entry in self.verify_allow_remote:
+                if not _valid_remote_prefix(entry):
+                    problems.append(
+                        f"verify.allow_remote entry {entry!r} must be a valid http:// or https:// origin or URL prefix"
+                    )
         if self.look and self.look not in LOOKS:
             problems.append(f"artifact.look {self.look!r} not one of {', '.join(LOOKS)}")
         if self.form and self.form not in FORMS:
@@ -342,6 +370,8 @@ def dumps(m: Manifest) -> str:
         verify_pairs.append(("browser", m.verify_browser))
     if m.verify_allow:
         verify_pairs.append(("allow", m.verify_allow))
+    if m.verify_allow_remote:
+        verify_pairs.append(("allow_remote", m.verify_allow_remote))
     if verify_pairs:
         blocks.append(_table("verify", verify_pairs))
 
@@ -386,6 +416,11 @@ def loads(text: str) -> Manifest:
     deploy = data.get("deploy", {})
     target = deploy.get("target", "")
     deploy_config = deploy.get(target, {}) if target else {}
+    verify = data.get("verify", {})
+    raw_allow_remote = verify.get("allow_remote", [])
+    verify_allow_remote = (
+        list(raw_allow_remote) if isinstance(raw_allow_remote, list) else raw_allow_remote
+    )
 
     return Manifest(
         slug=artifact.get("slug", ""),
@@ -419,8 +454,9 @@ def loads(text: str) -> Manifest:
         deploy_target=target,
         deploy_config=dict(deploy_config),
         workers=dict(data.get("workers", {})),
-        verify_browser=str(data.get("verify", {}).get("browser", "auto")),
-        verify_allow=list(data.get("verify", {}).get("allow", [])),
+        verify_browser=str(verify.get("browser", "auto")),
+        verify_allow=list(verify.get("allow", [])),
+        verify_allow_remote=verify_allow_remote,
         libraries=[dict(x) for x in data.get("libraries", [])],
         vendor=[dict(x) for x in data.get("vendor", [])],
     )

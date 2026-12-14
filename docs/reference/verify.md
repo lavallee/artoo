@@ -9,8 +9,23 @@ Hard failures cover:
 - broken fragment anchors and duplicate IDs;
 - references that escape `build.site` or target a firewall-withheld path;
 - root-relative paths that fail from `file://`;
-- remote scripts, styles, fonts, images, and other runtime dependencies;
-- literal remote CSS imports or JavaScript fetch/import calls.
+- remote scripts, styles, fonts, images, and other runtime dependencies
+  (unless matched by `[verify] allow_remote`);
+- literal remote CSS imports or JavaScript fetch/import calls
+  (unless matched by `[verify] allow_remote`).
+
+When an artifact intentionally loads an external runtime origin — such as
+analytics or an embed — declare it in `artifact.toml` instead of weakening
+offline checks globally:
+
+```toml
+[verify]
+allow_remote = ["https://www.googletagmanager.com/"]
+```
+
+Each entry must be an explicit `http://` or `https://` origin or URL prefix
+(never `*` or a relative path). Origin entries match any path on that exact
+scheme and host; path-scoped entries match only on a path segment boundary.
 
 Warnings identify images without `alt`, Mermaid diagrams without an
 `accDescr:` description, tables without headings or with uneven row widths, and
