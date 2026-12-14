@@ -6,6 +6,37 @@ All notable changes to artoo are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.0] — 2026-12-13
+
+### Added
+
+- **Intentional remote runtime allowlist (`[verify] allow_remote`):** `artifact.toml`
+  now accepts `[verify] allow_remote = ["https://..."]` so public artifacts can
+  declare deliberate external runtime origins or path prefixes (such as analytics
+  or embeds) while keeping `artoo verify` and `artoo build` strictly offline by
+  default. Includes hardened scheme/host/default-port matching (`:443`/`:80`),
+  path-segment boundary checks, percent-encoded/backslash traversal rejection,
+  and validation parity in both `Manifest.validate()` and `verify.static()`.
+
+### Changed
+
+- **Dogfooded `site/landing` and re-grounded `ROADMAP.md`:** Declared
+  `allow_remote = ["https://www.googletagmanager.com/"]` and updated vendored
+  `artoo-kit` (`0.8.0` → `0.8.1`) in `site/landing/artifact.toml`; re-grounded
+  `ROADMAP.md` from `v0.1` to current pre-1.0 priorities.
+
+### Fixed
+
+- **Hidden worktree/cache ghost artifacts in `artoo list` / `artoo doctor`:**
+  Added `.claude`, `.codex`, `.worktrees`, `.tox`, `.mypy_cache`, and `.nox` to
+  `discover.SKIP_DIRS` while preserving direct resolution of explicit paths.
+- **Invalid duplicate `[verify]` table in `src/artoo/reference/manifest.md`:**
+  Merged the duplicate `[verify]` tables so the documented TOML example parses
+  cleanly with `tomllib.loads()`.
+- **Loopback proxy resilience in `tests/test_serve.py`:** Routed loopback test
+  fetches through a direct no-proxy opener so the test suite passes cleanly when
+  `HTTP_PROXY`/`HTTPS_PROXY` are set in the environment.
+
 ## [0.12.1] — 2026-12-12
 
 ### Added
