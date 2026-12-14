@@ -14,11 +14,11 @@ from . import firewall, lint
 from .manifest import Manifest
 
 _REMOTE = re.compile(r"^(?:https?:)?//", re.I)
-_CSS_REMOTE = re.compile(r"(?:@import\s+|url\(\s*['\"]?)(?:https?:)?//", re.I)
+_CSS_REMOTE = re.compile(r"(?:@import\s+|url\(\s*['\"]?)((?:https?:)?//[^)'\"\s;]+)", re.I)
 _CSS_URL = re.compile(r"url\(\s*['\"]?([^)'\"]+)['\"]?\s*\)", re.I)
 _CSS_IMPORT = re.compile(r"@import\s+['\"]([^'\"]+)['\"]", re.I)
 _JS_REMOTE = re.compile(
-    r"(?:(?:fetch|import)\s*\(\s*|(?:from|import)\s*)['\"](?:https?:)?//",
+    r"(?:(?:fetch|import)\s*\(\s*|(?:from|import)\s*)['\"]((?:https?:)?//[^'\"]+)",
     re.I,
 )
 
@@ -149,6 +149,40 @@ def _rel(site: Path, path: Path) -> str:
     return str(path.relative_to(site))
 
 
+def _remote_allowed(url: str, allow_remote: list[str]) -> bool:
+    """Return True if *url* matches an allowlisted origin or URL prefix."""
+    if not isinstance(allow_remote, list) or not allow_remote:
+        return False
+    parsed_url = urlsplit(url)
+    url_scheme = parsed_url.scheme.lower()
+    url_netloc = parsed_url.netloc.lower()
+    if url_scheme not in {"http", "https"} or not url_netloc:
+        return False
+    url_path = parsed_url.path or "/"
+    has_dotdot = ".." in url_path.split("/")
+    for entry in allow_remote:
+        if not isinstance(entry, str) or not entry or any(c.isspace() for c in entry):
+            continue
+        parsed_entry = urlsplit(entry)
+        entry_scheme = parsed_entry.scheme.lower()
+        entry_netloc = parsed_entry.netloc.lower()
+        if entry_scheme not in {"http", "https"} or not entry_netloc or "*" in entry_netloc:
+            continue
+        if url_scheme != entry_scheme or url_netloc != entry_netloc:
+            continue
+        entry_path = parsed_entry.path
+        if not entry_path or entry_path == "/":
+            return True
+        if has_dotdot:
+            continue
+        if entry_path.endswith("/"):
+            if url_path.startswith(entry_path):
+                return True
+        elif url_path == entry_path or url_path.startswith(entry_path + "/"):
+            return True
+    return False
+
+
 def _target(site: Path, page: Path, url: str) -> tuple[Path | None, str]:
     parsed = urlsplit(url)
     if parsed.scheme or parsed.netloc:
@@ -199,10 +233,13 @@ def static(m: Manifest) -> VerificationResult:
             result.problems.append(f"could not read {_rel(site, page)}: {exc}")
             continue
         docs[page.resolve()] = parser.doc
-        if _CSS_REMOTE.search(page.read_text(encoding="utf-8", errors="replace")):
+        if any(
+            not _remote_allowed(match.group(1), m.verify_allow_remote)
+            for match in _CSS_REMOTE.finditer(page.read_text(encoding="utf-8", errors="replace"))
+        ):
             result.problems.append(
                 f"{_rel(site, page)} loads a remote inline CSS resource; "
-                "vendor it under site/lib/"
+                "vendor it under site/lib/ or allowlist its origin in [verify] allow_remote"
             )
         for duplicate in parser.doc.duplicate_ids:
             result.problems.append(f"{_rel(site, page)} repeats id={duplicate!r}; make every id unique")
@@ -246,9 +283,10 @@ def static(m: Manifest) -> VerificationResult:
                 continue
             runtime = attr in {"src", "srcset", "poster", "data", "action"} or tag == "link"
             if _REMOTE.match(url):
-                if runtime:
+                if runtime and not _remote_allowed(url, m.verify_allow_remote):
                     result.problems.append(
-                        f"{_rel(site, page)} loads {url} at runtime; vendor it under site/lib/"
+                        f"{_rel(site, page)} loads {url} at runtime; vendor it under site/lib/ "
+                        "or allowlist its origin in [verify] allow_remote"
                     )
                 continue
             parsed = urlsplit(url)
@@ -297,9 +335,13 @@ def static(m: Manifest) -> VerificationResult:
         if suffix == ".css":
             css = path.read_text(encoding="utf-8", errors="replace")
             css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
-            if _CSS_REMOTE.search(css):
+            if any(
+                not _remote_allowed(match.group(1), m.verify_allow_remote)
+                for match in _CSS_REMOTE.finditer(css)
+            ):
                 result.problems.append(
-                    f"{_rel(site, path)} loads a remote CSS resource; vendor it under site/lib/"
+                    f"{_rel(site, path)} loads a remote CSS resource; vendor it under site/lib/ "
+                    "or allowlist its origin in [verify] allow_remote"
                 )
             resources = set(_CSS_URL.findall(css)) | set(_CSS_IMPORT.findall(css))
             for url in sorted(resources):
@@ -334,11 +376,13 @@ def static(m: Manifest) -> VerificationResult:
                     result.problems.append(
                         f"{_rel(site, path)} references missing CSS resource {url}"
                     )
-        if suffix in {".js", ".mjs"} and _JS_REMOTE.search(
-            path.read_text(encoding="utf-8", errors="replace")
+        if suffix in {".js", ".mjs"} and any(
+            not _remote_allowed(match.group(1), m.verify_allow_remote)
+            for match in _JS_REMOTE.finditer(path.read_text(encoding="utf-8", errors="replace"))
         ):
             result.problems.append(
-                f"{_rel(site, path)} fetches a remote runtime resource; pack it into the artifact"
+                f"{_rel(site, path)} fetches a remote runtime resource; pack it into the artifact "
+                "or allowlist its origin in [verify] allow_remote"
             )
     # Design lint is taste written down as rules, so it warns and never fails;
     # only a typo in [verify] allow is a problem, because it silently allows nothing.

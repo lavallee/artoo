@@ -148,3 +148,70 @@ def test_verify_and_look_validate():
     m.look, m.verify_browser = "neon", "sometimes"
     problems = " ".join(m.validate())
     assert "artifact.look 'neon'" in problems and "verify.browser 'sometimes'" in problems
+
+
+def test_verify_allow_remote_roundtrip(tmp_path):
+    man = m.new("x", "X")
+    man.verify_allow_remote = [
+        "https://www.googletagmanager.com/",
+        "https://cdn.example.com/assets",
+    ]
+    assert man.validate() == []
+    man.save(tmp_path)
+    text = (tmp_path / "artifact.toml").read_text(encoding="utf-8")
+    assert "[verify]" in text
+    assert 'allow_remote = ["https://www.googletagmanager.com/", "https://cdn.example.com/assets"]' in text
+    loaded = m.load(tmp_path)
+    assert loaded.verify_allow_remote == [
+        "https://www.googletagmanager.com/",
+        "https://cdn.example.com/assets",
+    ]
+    assert loaded.validate() == []
+
+
+@pytest.mark.parametrize(
+    "bad_entry",
+    [
+        "*",
+        "http://",
+        "https://",
+        "javascript:alert(1)",
+        "/relative/path",
+        "relative/path",
+        "",
+        "   ",
+        "https://example.com/with space",
+        "https://*",
+        "https://*.example.com",
+        "https://example.com:notaport",
+        123,
+    ],
+)
+def test_verify_allow_remote_rejects_invalid_entries(bad_entry):
+    man = m.new("x", "X")
+    man.verify_allow_remote = [bad_entry]
+    problems = man.validate()
+    assert any("verify.allow_remote" in problem for problem in problems)
+
+
+def test_verify_allow_remote_rejects_non_list():
+    loaded = m.loads(
+        '[artifact]\nslug = "x"\ntitle = "X"\n\n[verify]\nallow_remote = "https://example.com"\n'
+    )
+    problems = loaded.validate()
+    assert any("verify.allow_remote must be a list" in problem for problem in problems)
+
+
+def test_reference_manifest_toml_example_parses():
+    import re
+    import tomllib
+
+    ref_path = Path(__file__).resolve().parent.parent / "src" / "artoo" / "reference" / "manifest.md"
+    text = ref_path.read_text(encoding="utf-8")
+    blocks = re.findall(r"```toml\n(.*?)```", text, flags=re.S)
+    assert blocks, "expected at least one toml block in src/artoo/reference/manifest.md"
+    for block in blocks:
+        parsed = tomllib.loads(block)
+        assert "artifact" in parsed
+        assert "verify" in parsed
+        assert parsed["verify"]["allow_remote"] == ["https://www.googletagmanager.com/"]

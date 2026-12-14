@@ -50,6 +50,8 @@ rendered_updated = ""
 
 [verify]
 browser = "auto"                  # auto | always | never: Chromium checks during `artoo build`
+allow = ["raw-color"]             # design-lint rules this artifact breaks on purpose
+allow_remote = ["https://www.googletagmanager.com/"]  # intentional external runtime origins/prefixes
 
 [state]                         # optional shared saved-data opt-in
 collections = ["feedback"]      # bounded JSON namespaces under artifact/state/
@@ -60,9 +62,6 @@ target = "github-pages"           # github-pages | rsync | command
 
 [workers]
 # generator model tiers, e.g. cheap = "codex", strong = "claude"
-
-[verify]
-allow = ["raw-color"]             # design-lint rules this artifact breaks on purpose
 
 [[libraries]]                     # written by `artoo lib add`; do not hand-edit
 name = "artoo-kit"
@@ -106,6 +105,13 @@ reference-guide → collection, everything else → article.
 - `verify.allow` names design-lint rules (`artoo docs verify`, "Design lint").
   An id that is not a known rule fails the build with the list of real ones, so
   a typo cannot silently allow nothing.
+- `verify.allow_remote` lists intentional external `http://` or `https://`
+  origins or URL prefixes allowed at runtime (for example, analytics or
+  embeds). Matching checks exact scheme and host (plus port, if any) and, when
+  a path prefix is given, matches on a path boundary so
+  `https://example.com` never matches `https://example.com.evil.com` and
+  `https://cdn.example.com/a` never matches `https://cdn.example.com/ab`.
+  Bare wildcards (`*`), relative paths, and non-HTTP(S) schemes are rejected.
 - `[[libraries]]` and `[[vendor]]` entries carry their hashes. Editing a
   vendored file by hand shows up as `modified` in `artoo status`; that is
   the intended signal, not a failure.

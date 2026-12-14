@@ -50,7 +50,7 @@ Vendored at `site/lib/artoo-diagrams/`. Read the stylesheets there if you need t
 
 Full prose contract: `artoo docs artoo-diagrams`.
 
-### artoo-kit 0.8.0
+### artoo-kit 0.8.1
 
 Long-form article layout, evidence regions, and the provenance panel.
 
