@@ -36,3 +36,34 @@ def test_resolve_missing_lists_candidates(tmp_path):
     with pytest.raises(FileNotFoundError) as exc:
         discover.resolve_artifact(tmp_path)
     assert "art" in str(exc.value)
+
+
+def test_find_artifacts_skips_hidden_worktrees_and_tool_caches(tmp_path):
+    real = tmp_path / "site" / "landing"
+    real.mkdir(parents=True)
+    manifest.new("landing", "Landing").save(real)
+
+    ghost_paths = [
+        tmp_path / ".claude" / "worktrees" / "agent-1" / "site" / "landing",
+        tmp_path / ".codex" / "worktree" / "examples" / "demo",
+        tmp_path / ".worktrees" / "branch-a" / "report",
+        tmp_path / ".tox" / "py312" / "art",
+        tmp_path / ".mypy_cache" / "3.12" / "art",
+        tmp_path / ".nox" / "tests" / "art",
+    ]
+    for ghost in ghost_paths:
+        ghost.mkdir(parents=True)
+        manifest.new(ghost.name, ghost.name).save(ghost)
+
+    found = discover.find_artifacts(tmp_path)
+    assert found == [real.resolve()]
+
+
+def test_resolve_explicit_path_inside_skipped_dir(tmp_path):
+    ghost = tmp_path / ".claude" / "worktrees" / "agent-1" / "my-art"
+    ghost.mkdir(parents=True)
+    manifest.new("my-art", "My Art").save(ghost)
+
+    assert discover.resolve_artifact(ghost).slug == "my-art"
+    assert discover.resolve_artifact(ghost / manifest.MANIFEST_NAME).slug == "my-art"
+    assert discover.find_artifacts(ghost) == [ghost.resolve()]
