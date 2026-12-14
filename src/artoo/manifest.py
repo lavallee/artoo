@@ -13,7 +13,7 @@ import tomllib
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 MANIFEST_NAME = "artifact.toml"
 
@@ -49,17 +49,40 @@ def _valid_remote_prefix(entry: object) -> bool:
     """Return True if *entry* is a valid http(s) origin or URL prefix."""
     if not isinstance(entry, str) or not entry or any(c.isspace() for c in entry):
         return False
+    if "\\" in entry or "%5c" in entry.lower() or "*" in entry:
+        return False
     parsed = urlsplit(entry)
     if parsed.scheme.lower() not in {"http", "https"}:
         return False
-    if not parsed.netloc or "*" in parsed.netloc:
+    if not parsed.netloc or parsed.netloc.endswith(":"):
+        return False
+    if parsed.username is not None or parsed.password is not None or "@" in parsed.netloc:
+        return False
+    if parsed.query or parsed.fragment or "?" in entry or "#" in entry:
         return False
     try:
         hostname = parsed.hostname
         _ = parsed.port
     except ValueError:
         return False
-    return bool(hostname)
+    if not hostname:
+        return False
+    if ".." in parsed.path.split("/") or ".." in unquote(parsed.path).replace("\\", "/").split("/"):
+        return False
+    return True
+
+
+def allow_remote_problems(m: Manifest) -> list[str]:
+    """Return validation problems for ``[verify] allow_remote`` entries."""
+    if not isinstance(m.verify_allow_remote, list):
+        return ["verify.allow_remote must be a list of http(s) origin or URL prefixes"]
+    problems: list[str] = []
+    for entry in m.verify_allow_remote:
+        if not _valid_remote_prefix(entry):
+            problems.append(
+                f"verify.allow_remote entry {entry!r} must be a valid http:// or https:// origin or URL prefix"
+            )
+    return problems
 
 
 @dataclass
@@ -161,14 +184,7 @@ class Manifest:
             )
         if not all(isinstance(rule, str) for rule in self.verify_allow):
             problems.append("verify.allow must be a list of lint rule names")
-        if not isinstance(self.verify_allow_remote, list):
-            problems.append("verify.allow_remote must be a list of http(s) origin or URL prefixes")
-        else:
-            for entry in self.verify_allow_remote:
-                if not _valid_remote_prefix(entry):
-                    problems.append(
-                        f"verify.allow_remote entry {entry!r} must be a valid http:// or https:// origin or URL prefix"
-                    )
+        problems.extend(allow_remote_problems(self))
         if self.look and self.look not in LOOKS:
             problems.append(f"artifact.look {self.look!r} not one of {', '.join(LOOKS)}")
         if self.form and self.form not in FORMS:

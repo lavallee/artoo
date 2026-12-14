@@ -67,9 +67,14 @@ def test_static_allow_remote_allows_matching_origin_and_prefix(artifact):
         # Subdomain spoofing defense
         (["https://example.com"], "https://example.com.evil.com/app.js"),
         (["https://example.com/"], "https://example.com.evil.com/app.js"),
+        # Userinfo and empty-port spoofing defense
+        (["https://trusted.com"], "https://user:pass@trusted.com/x.js"),
+        (["https://trusted.com"], "https://trusted.com@evil.com/x.js"),
+        (["https://trusted.com"], "https://trusted.com:/x.js"),
         # Scheme and port mismatch
         (["https://example.com"], "http://example.com/app.js"),
         (["https://example.com"], "https://example.com:8443/app.js"),
+        (["https://trusted.com"], "https://trusted.com:8443/x.js"),
         # Protocol-relative URL must not match https:// allowlist
         (["https://example.com"], "//example.com/app.js"),
         # Path-prefix boundary defense
@@ -77,8 +82,14 @@ def test_static_allow_remote_allows_matching_origin_and_prefix(artifact):
         (["https://cdn.example.com/a"], "https://cdn.example.com/ab/file.js"),
         (["https://cdn.example.com/a/"], "https://cdn.example.com/a"),
         (["https://cdn.example.com/a/"], "https://cdn.example.com/ab"),
-        # Path traversal defense
+        # Path traversal & encoding defense
         (["https://cdn.example.com/a/"], "https://cdn.example.com/a/../secret.js"),
+        (["https://cdn.example.com/a/"], "https://cdn.example.com/a/%2e%2e/secret.js"),
+        (["https://cdn.example.com/a/"], "https://cdn.example.com/a/.%2e/secret.js"),
+        (["https://cdn.example.com/a/"], "https://cdn.example.com/a/%2e%2e%2fsecret.js"),
+        (["https://cdn.example.com/a/"], "https://cdn.example.com/a/%5c../secret.js"),
+        (["https://cdn.example.com/a/"], r"https://cdn.example.com/a/..\secret.js"),
+        (["https://cdn.example.com/a/"], r"https://cdn.example.com/a/\../secret.js"),
     ],
 )
 def test_static_allow_remote_denies_spoofed_and_non_matching_urls(
@@ -95,6 +106,46 @@ def test_static_allow_remote_denies_spoofed_and_non_matching_urls(
         f"loads {remote_url} at runtime" in problem and "[verify] allow_remote" in problem
         for problem in result.problems
     )
+
+
+@pytest.mark.parametrize(
+    ("allow_remote", "remote_url"),
+    [
+        (["https://trusted.com"], "https://trusted.com:443/x.js"),
+        (["https://trusted.com:443"], "https://trusted.com/x.js"),
+        (["http://trusted.com"], "http://trusted.com:80/x.js"),
+        (["http://trusted.com:80"], "http://trusted.com/x.js"),
+    ],
+)
+def test_static_allow_remote_normalizes_default_ports(artifact, allow_remote, remote_url):
+    artifact.verify_allow_remote = allow_remote
+    _raw(
+        artifact,
+        f'<!doctype html><html><head><script src="{remote_url}"></script></head><body></body></html>',
+    )
+    result = verify.static(artifact)
+    assert result.ok, result.problems
+
+
+@pytest.mark.parametrize(
+    "bad_entry",
+    [
+        "https://user:pass@example.com/",
+        "https://trusted.com@evil.com/",
+        "https://example.com?id=1",
+        "https://example.com/a#frag",
+        "https://example.com:/",
+        "https://example.com/a/../b",
+        r"https://example.com/a\b",
+        "https://example.com/lib/*",
+    ],
+)
+def test_static_surfaces_malformed_allow_remote_entries(artifact, bad_entry):
+    artifact.verify_allow_remote = [bad_entry]
+    _raw(artifact, "<!doctype html><html><body><p>ok</p></body></html>")
+    result = verify.static(artifact)
+    assert not result.ok
+    assert any("verify.allow_remote" in problem for problem in result.problems)
 
 
 def test_static_allow_remote_applies_to_css_and_js(artifact):

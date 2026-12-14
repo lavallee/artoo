@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from . import firewall, lint
-from .manifest import Manifest
+from .manifest import Manifest, _valid_remote_prefix, allow_remote_problems
 
 _REMOTE = re.compile(r"^(?:https?:)?//", re.I)
 _CSS_REMOTE = re.compile(r"(?:@import\s+|url\(\s*['\"]?)((?:https?:)?//[^)'\"\s;]+)", re.I)
@@ -149,31 +149,56 @@ def _rel(site: Path, path: Path) -> str:
     return str(path.relative_to(site))
 
 
+def _normalized_origin(parsed) -> tuple[str, str, int] | None:
+    """Return ``(scheme, hostname, port)`` with default ports normalized, or None."""
+    scheme = parsed.scheme.lower()
+    if scheme not in {"http", "https"}:
+        return None
+    if not parsed.netloc or parsed.netloc.endswith(":"):
+        return None
+    if parsed.username is not None or parsed.password is not None or "@" in parsed.netloc:
+        return None
+    try:
+        hostname = parsed.hostname
+        port = parsed.port
+    except ValueError:
+        return None
+    if not hostname:
+        return None
+    effective_port = port if port is not None else (443 if scheme == "https" else 80)
+    return scheme, hostname.lower(), effective_port
+
+
 def _remote_allowed(url: str, allow_remote: list[str]) -> bool:
     """Return True if *url* matches an allowlisted origin or URL prefix."""
     if not isinstance(allow_remote, list) or not allow_remote:
         return False
+    if "\\" in url or "%5c" in url.lower():
+        return False
     parsed_url = urlsplit(url)
-    url_scheme = parsed_url.scheme.lower()
-    url_netloc = parsed_url.netloc.lower()
-    if url_scheme not in {"http", "https"} or not url_netloc:
+    url_origin = _normalized_origin(parsed_url)
+    if url_origin is None:
         return False
     url_path = parsed_url.path or "/"
-    has_dotdot = ".." in url_path.split("/")
+    url_path_lower = url_path.lower()
+    decoded_url_path = unquote(url_path)
+    unsafe_path = (
+        ".." in url_path.split("/")
+        or ".." in decoded_url_path.replace("\\", "/").split("/")
+        or "%2f" in url_path_lower
+        or "%5c" in url_path_lower
+    )
     for entry in allow_remote:
-        if not isinstance(entry, str) or not entry or any(c.isspace() for c in entry):
+        if not _valid_remote_prefix(entry):
             continue
         parsed_entry = urlsplit(entry)
-        entry_scheme = parsed_entry.scheme.lower()
-        entry_netloc = parsed_entry.netloc.lower()
-        if entry_scheme not in {"http", "https"} or not entry_netloc or "*" in entry_netloc:
-            continue
-        if url_scheme != entry_scheme or url_netloc != entry_netloc:
+        entry_origin = _normalized_origin(parsed_entry)
+        if entry_origin is None or url_origin != entry_origin:
             continue
         entry_path = parsed_entry.path
         if not entry_path or entry_path == "/":
             return True
-        if has_dotdot:
+        if unsafe_path:
             continue
         if entry_path.endswith("/"):
             if url_path.startswith(entry_path):
@@ -387,6 +412,7 @@ def static(m: Manifest) -> VerificationResult:
     # Design lint is taste written down as rules, so it warns and never fails;
     # only a typo in [verify] allow is a problem, because it silently allows nothing.
     result.problems.extend(lint.allow_problems(m))
+    result.problems.extend(allow_remote_problems(m))
     result.warnings.extend(finding.message() for finding in lint.check(m))
     return result
 
