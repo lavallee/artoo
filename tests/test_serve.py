@@ -37,6 +37,12 @@ def server(artifact):
         thread.join(timeout=5)
 
 
+def _open_loopback(url_or_req, *, timeout=5):
+    """Open a loopback request directly, bypassing HTTP_PROXY/HTTPS_PROXY."""
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    return opener.open(url_or_req, timeout=timeout)
+
+
 def request(url, method="GET", payload=None):
     if method == "PUT" and isinstance(payload, dict):
         payload = {"expected_revision": None, **payload}
@@ -44,14 +50,14 @@ def request(url, method="GET", payload=None):
     req = urllib.request.Request(url, data=data, method=method)
     if data:
         req.add_header("Content-Type", "application/json")
-    with urllib.request.urlopen(req, timeout=5) as res:
+    with _open_loopback(req, timeout=5) as res:
         body = res.read()
         return res.status, (json.loads(body) if body else None)
 
 
 def test_the_site_is_served(server):
     status, _ = 0, None
-    with urllib.request.urlopen(server["url"] + "/index.html", timeout=5) as res:
+    with _open_loopback(server["url"] + "/index.html", timeout=5) as res:
         status = res.status
         body = res.read().decode()
     assert status == 200
@@ -68,14 +74,14 @@ def test_a_withheld_file_is_absent_rather_than_unlinked(server):
     site = server["artifact"].site_dir
     (site / "_private.json").write_text('{"secret": true}')
     with pytest.raises(urllib.error.HTTPError) as exc:
-        urllib.request.urlopen(server["url"] + "/_private.json", timeout=5)
+        _open_loopback(server["url"] + "/_private.json", timeout=5)
     assert exc.value.code == 404
 
 
 def test_a_withheld_path_that_does_not_exist_answers_the_same_way(server):
     """404 either way, so the refusal is not an oracle for what is hidden."""
     with pytest.raises(urllib.error.HTTPError) as exc:
-        urllib.request.urlopen(server["url"] + "/_absent.json", timeout=5)
+        _open_loopback(server["url"] + "/_absent.json", timeout=5)
     assert exc.value.code == 404
 
 
@@ -87,17 +93,17 @@ def test_an_edit_is_served_without_restarting(server):
     """
     site = server["artifact"].site_dir
     (site / "late.txt").write_text("added after the server started")
-    with urllib.request.urlopen(server["url"] + "/late.txt", timeout=5) as res:
+    with _open_loopback(server["url"] + "/late.txt", timeout=5) as res:
         assert res.read().decode() == "added after the server started"
 
     (site / "late.txt").write_text("and then changed")
-    with urllib.request.urlopen(server["url"] + "/late.txt", timeout=5) as res:
+    with _open_loopback(server["url"] + "/late.txt", timeout=5) as res:
         assert res.read().decode() == "and then changed"
 
 
 def test_nothing_is_cached(server):
     """Live reads only help if the browser asks for the file again."""
-    with urllib.request.urlopen(server["url"] + "/index.html", timeout=5) as res:
+    with _open_loopback(server["url"] + "/index.html", timeout=5) as res:
         assert "no-store" in res.headers.get("Cache-Control", "")
     status, _ = request(server["url"] + "/_artoo/state/presets")
     assert status == 200
@@ -199,7 +205,7 @@ def test_a_save_replaces_rather_than_appends(server):
 def test_state_rejects_untrusted_request(server, headers):
     req = urllib.request.Request(server["url"] + "/_artoo/state/presets", headers=headers)
     with pytest.raises(urllib.error.HTTPError) as exc:
-        urllib.request.urlopen(req)
+        _open_loopback(req)
     assert exc.value.code == 403
 
 
@@ -210,7 +216,7 @@ def test_protocol_and_preconditions(server):
     req = urllib.request.Request(base + "/v", data=b'{"document":{}}', method="PUT",
                                  headers={"Content-Type": "application/json"})
     with pytest.raises(urllib.error.HTTPError) as exc:
-        urllib.request.urlopen(req)
+        _open_loopback(req)
     assert exc.value.code == 428
     request(base + "/v", method="PUT", payload={"document": {}})
     with pytest.raises(urllib.error.HTTPError) as exc:
@@ -231,7 +237,7 @@ def test_static_symlink_cannot_expose_private_state(server, method):
     (server['artifact'].site_dir / 'innocent.json').symlink_to(secret)
     req = urllib.request.Request(server['url'] + '/innocent.json', method=method)
     with pytest.raises(urllib.error.HTTPError) as exc:
-        urllib.request.urlopen(req)
+        _open_loopback(req)
     assert exc.value.code == 404
 
 
@@ -245,5 +251,21 @@ def test_directory_index_symlink_cannot_expose_private_state(server, route):
     index.unlink(missing_ok=True)
     index.symlink_to(secret)
     with pytest.raises(urllib.error.HTTPError) as exc:
-        urllib.request.urlopen(server['url'] + route)
+        _open_loopback(server['url'] + route)
     assert exc.value.code == 404
+
+
+def test_loopback_requests_ignore_proxy_env(server, monkeypatch):
+    """Loopback test fetches bypass ambient HTTP(S)_PROXY settings."""
+    monkeypatch.setenv("HTTP_PROXY", "http://127.0.0.1:1")
+    monkeypatch.setenv("HTTPS_PROXY", "http://127.0.0.1:1")
+    monkeypatch.delenv("NO_PROXY", raising=False)
+    monkeypatch.delenv("no_proxy", raising=False)
+
+    with _open_loopback(server["url"] + "/index.html") as res:
+        assert res.status == 200
+        assert "<html" in res.read().decode().lower()
+
+    status, listing = request(server["url"] + "/_artoo/state/presets")
+    assert status == 200
+    assert listing["entries"] == []
