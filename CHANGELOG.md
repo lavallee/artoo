@@ -6,6 +6,8 @@ All notable changes to artoo are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.0] — 2026-12-14
+
 ### Added
 
 - **Boundary maps (`artoo geo build`, `artoo-geo` 0.1.0, `::: geo`):** zipped
