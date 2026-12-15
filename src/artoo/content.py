@@ -118,6 +118,7 @@ def _context(m: Manifest, source_name: str) -> blocks_mod.Context:
         source=source_name,
         data_packs=m.data_packs,
         artifact_dir=m.dir,
+        site_dir=site,
         poster_exists=poster_exists,
     )
 

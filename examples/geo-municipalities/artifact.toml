@@ -1,0 +1,35 @@
+[artifact]
+slug = "geo-municipalities"
+title = "Which towns have no newspaper"
+description = "A boundary map built from a small invented fixture: two states, fourteen towns."
+kind = "report"
+form = "article"
+status = "draft"
+created = "2026-12-14"
+updated = "2026-12-14"
+
+[build]
+commands = ["artoo geo build work/towns.geojson --id id --name name --group state --outline work/states.geojson --outline-label name --projection mercator --out site/geo"]
+
+[content]
+source = "content.md"
+
+[[libraries]]
+name = "artoo-grid"
+version = "0.2.0"
+sha256 = "95e502c8db2438f543a7f34b332413168182e49f6216ccbecc498fad72248e83"
+
+[[libraries]]
+name = "artoo-kit"
+version = "0.8.1"
+sha256 = "e6ac8a9e1e34d3e77aae843395006b9627a69473e1786cf9f1bc738fec92f2cd"
+
+[[libraries]]
+name = "artoo-geo"
+version = "0.1.0"
+sha256 = "58ae353163154cd7b2bdc8971e5579864c3e9df50cf971c5ef54e6b22ea6e7ca"
+
+[[data]]
+source = "work/towns.json"
+path = "data/towns.json"
+global = "TOWNS"

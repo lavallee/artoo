@@ -21,6 +21,9 @@ from . import scaffold, serve as serve_mod, skill as skill_mod, vizier as vizier
 from . import sourcemap as sourcemap_mod
 from . import verify as verify_mod
 from .codegraph_cli import map_group
+from .geo import GeoError
+from .geo import pack as geo_pack
+from .geo import project as geo_project
 from .manifest import FORMS, KINDS, Manifest
 
 
@@ -783,6 +786,59 @@ def lib_vendor(name: str, url: str, artifact: Path | None):
     m = _resolve(str(artifact) if artifact else None)
     record = libraries_mod.vendor_url(m, name, url)
     click.echo(f"vendored {name} → {record['path']} ({record['sha256'][:12]}…)")
+
+
+# -- geo --------------------------------------------------------------------
+
+
+@main.group()
+def geo():
+    """Boundary maps: build the packs the `geo` block draws."""
+
+
+@geo.command(name="build")
+@click.argument("inputs", nargs=-1, required=True, type=click.Path(path_type=Path))
+@click.option("--id", "id_field", required=True, help="Attribute that identifies a feature.")
+@click.option("--name", "name_field", default="", help="Attribute holding the display name.")
+@click.option("--group", default="", help="FIELD, FIELD[0:2] or {FIELD}: one detail pack each.")
+@click.option("--keep", type=click.Path(path_type=Path), default=None,
+              help="Ids to keep: one per line, or a JSON list.")
+@click.option("--outline", type=click.Path(path_type=Path), default=None,
+              help="A second input drawn as an outline layer, e.g. states.")
+@click.option("--outline-name", default="states", show_default=True)
+@click.option("--outline-id", default="",
+              help="Outline id field; make it match --group values. [default: --id]")
+@click.option("--outline-label", default="", help="Outline name field. [default: --name]")
+@click.option("--projection", default="albers-usa", show_default=True,
+              type=click.Choice(geo_project.PROJECTIONS))
+@click.option("--base-tolerance", default=0.5, show_default=True, type=click.FloatRange(min=0),
+              help="Simplification of the base pack, in px of the 960px map.")
+@click.option("--detail-tolerance", default=0.02, show_default=True, type=click.FloatRange(min=0),
+              help="Simplification of the detail packs, in the same px.")
+@click.option("--global", "prefix", default="GEO", show_default=True,
+              help="Packs assign PREFIX_BASE and PREFIX_DETAIL_<group>.")
+@click.option("--out", type=click.Path(path_type=Path), default=Path("site/geo"),
+              show_default=True, help="Output directory; the geo block reads it as packs=.")
+def geo_build(inputs, **options):
+    """Turn zipped shapefiles or GeoJSON into file://-safe boundary packs.
+
+    Relative paths resolve from the current directory, which under
+    `[build] commands` is the artifact.
+    """
+    try:
+        result = geo_pack.run(geo_pack.Options(inputs=list(inputs), **options))
+    except (GeoError, OSError) as exc:
+        raise click.ClickException(str(exc)) from exc
+    m = result.manifest
+    base = m["base"]
+    click.echo(f"base: {base['features']:,} features, {base['points']:,} points, "
+               f"{base['bytes']:,} bytes")
+    if m["detail"]:
+        total = sum(e["bytes"] for e in m["detail"].values())
+        click.echo(f"detail: {len(m['detail'])} group(s), {total:,} bytes")
+    for note in result.notes:
+        click.secho(f"  ! {note}", fg="yellow")
+    click.echo(f"wrote {len(result.written)} file(s) to {options['out']}")
 
 
 # -- generate ---------------------------------------------------------------

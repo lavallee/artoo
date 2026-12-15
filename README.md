@@ -94,7 +94,7 @@ for the reader decision, headline claim, evidence boundaries, data vintages,
 licit comparisons, presentation intent, and proof required. It never enters
 the deployable `site/` tree.
 
-Explore the 3-artifact [examples gallery](examples/) ([`minimal-report`](examples/minimal-report/), [`evidence-brief`](examples/evidence-brief/), and [`architecture-guide`](examples/architecture-guide/)) and verify the full loop locally with [`examples/run.sh`](examples/run.sh).
+Explore the 4-artifact [examples gallery](examples/) ([`minimal-report`](examples/minimal-report/), [`evidence-brief`](examples/evidence-brief/), [`architecture-guide`](examples/architecture-guide/), and [`geo-municipalities`](examples/geo-municipalities/)) and verify the full loop locally with [`examples/run.sh`](examples/run.sh).
 
 ## Authoring without guesswork
 
@@ -291,6 +291,15 @@ contract, offline vendoring, source receipts, verification, and publish
 firewall; external language analyzers can emit the published JSON Schema
 without becoming core dependencies. See `artoo docs code-maps` and
 `artoo docs artoo-map`.
+
+## Maps of real boundaries
+
+When the unit of an analysis is a town, county or district, draw it.
+**`artoo geo build`** turns zipped shapefiles or GeoJSON into offline packs with
+shared borders, and the **`geo` block** draws them on a canvas, joined to your
+data by id: search, zoom, per-state detail, and a table fallback. No GDAL, no
+tiles, no CDN. See `artoo docs geo` and the
+[example](examples/geo-municipalities/).
 
 ## Evidence and provenance roundtrip
 

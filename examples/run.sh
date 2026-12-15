@@ -9,10 +9,13 @@ ARTOO="${ARTOO_BIN:-artoo}"
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/artoo-example.XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 
+# A build command may call artoo itself (geo-municipalities does).
+case "$ARTOO" in */*) PATH="$(cd "$(dirname "$ARTOO")" && pwd):$PATH" ;; esac
+
 echo "== artoo --version =="
 "$ARTOO" --version
 
-for example in minimal-report evidence-brief architecture-guide; do
+for example in minimal-report evidence-brief architecture-guide geo-municipalities; do
   echo "== build & verify examples/$example (in temp copy) =="
   cp -R "$REPO/examples/$example" "$TMP/$example"
   "$ARTOO" build "$TMP/$example" --no-browser

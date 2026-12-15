@@ -423,6 +423,43 @@ prof | Proficient | percent heat decimals=1
 :::
 ```
 
+### `geo`
+
+A boundary map from `artoo geo build` packs, coloured by a [[data]] pack joined on id. Attributes may continue on body lines; a `value | Label | colour` body line names a category (`off` starts it unchecked). Fields, packs, and the join are checked at build time.
+
+From `artoo-geo`. Body: one item per line.
+
+| attribute | meaning |
+|---|---|
+| `base` | global of the base boundary pack (required) |
+| `data` | the [[data]] pack's global name (required) |
+| `detail` | global pattern of the detail packs, containing {group} |
+| `packs` | site directory `artoo geo build` wrote to (default geo) |
+| `rows` | dotted key of the row array inside the data pack |
+| `key` | row field holding the feature id (default id) |
+| `name` | row field holding the display name |
+| `color` | row field to colour by: categories, or numbers with domain= |
+| `layers` | field:value,value… the categories, in legend order |
+| `domain` | low,high of a sequential numeric scale |
+| `legend` | accepted; a coloured map always draws its legend (flag) |
+| `outline` | outline layer in the base pack to draw, e.g. states |
+| `tooltip` | field or field:Label, comma separated |
+| `select` | `group`: offer a group select (e.g. a state) (one of `group`) |
+| `details` | show a panel describing the selected feature (flag) |
+| `noun` | what a feature is, for the status line, e.g. towns |
+| `fallback` | id of a table on the page holding the same data |
+| `caption` | figure caption under the map |
+
+```markdown
+::: geo base=GEO_BASE data=OPP rows=towns
+detail=GEO_DETAIL_{group} key=g name=n color=k outline=states select=group
+tooltip=n,s,p:Population noun=towns fallback=towns-table
+zero | No outlet located | chart-1
+thin | One outlet | chart-2
+held | Held back | chart-5 off
+:::
+```
+
 ### `html`
 
 Raw HTML, copied verbatim — for the figure that carries the argument, or an interaction no block covers. Use kit classes and tokens (`var(--accent)`); the class check, verify, the design lint and the browser checks still apply.
@@ -592,6 +629,10 @@ Use `artoo-controls` for recurring search/filter/download behavior and
 `artoo-grid` for dense analytical tables. Neither owns the data preparation;
 build commands can refresh `work/items.json` first, then the packer publishes
 the exact result.
+
+Boundary geometry is the exception: `artoo geo build` writes its packs into the
+site itself (see `artoo docs geo`), and the rows a map is coloured by stay an
+ordinary `[[data]]` pack.
 
 ---
 
@@ -1491,6 +1532,79 @@ cadence, or independent consumers create a real operational boundary.
 
 ---
 
+# Boundary maps
+
+*On its own: `artoo docs geo`*
+
+`artoo geo build` turns polygon files into offline packs; the `geo` block in
+`artoo-geo` draws them. Nothing is fetched at build or view time.
+
+## Build the packs
+
+```toml
+[build]
+commands = [
+  "artoo geo build work/cousub.zip work/place.zip --id GEOID --name NAME --group STUSPS --keep work/keep.txt --outline work/states.zip --outline-id STUSPS",
+]
+```
+
+| option | meaning |
+|---|---|
+| inputs | zipped shapefiles (`.shp` + `.dbf`, geographic coordinates) or GeoJSON |
+| `--id` | attribute identifying a feature; unique across inputs |
+| `--name` | attribute shown and searched when the data has no name |
+| `--group` | `FIELD`, `FIELD[0:2]` or `{A}-{B}`: one detail pack per value |
+| `--keep` | ids to keep, one per line or a JSON list |
+| `--outline` | a second input drawn as outlines, e.g. states |
+| `--outline-id`, `--outline-label` | its id and name fields (default `--id`, `--name`) |
+| `--outline-name` | what the block calls it (default `states`) |
+| `--projection` | `albers-usa` (default), `mercator`, `equirectangular` |
+| `--base-tolerance` | simplification of the national pack, default 0.5 |
+| `--detail-tolerance` | simplification of group packs, default 0.02 |
+| `--global` | global prefix, default `GEO` |
+| `--out` | output directory, default `site/geo` |
+
+Tolerances are pixels of a map 960 wide. `albers-usa` is the usual composite,
+with Alaska and Hawaii inset; territories, including Puerto Rico, have no place
+in it, and the build lists what it dropped.
+
+The outline's ids should equal the `--group` values: that is what lets a click
+on an outline open its area, and gives the area select its names.
+
+## What it writes
+
+- `base.json` and `base.js`: every feature at the base tolerance, plus outlines.
+- `detail-<group>.json` and `.js`: one group's features, finer.
+- `manifest.json`: input sha256s, projection, tolerances, feature, point and
+  byte counts, and everything dropped. It ships with the site.
+
+Each `.js` assigns a global (`GEO_BASE`, `GEO_DETAIL_NJ`), so the page works
+from `file://`. The same inputs give the same bytes. A group whose file a later
+build no longer writes is removed.
+
+The packs are written straight into the site rather than declared in
+`[[data]]`: they are already canonical, there is one per group, and re-encoding
+them would inflate them. Build commands run from the artifact directory with
+whatever `artoo` is on `PATH`, and are skipped by `--dry-run`, so the packs must
+already exist for a dry run to check a `geo` block.
+
+## Pack format (`artoo-geo/1`)
+
+Borders are stored once. `arcs` is a stream of runs of integer points; `rings`
+lists, per feature, the arcs that make each ring, a reversed arc written as
+`~index`. Multiply by `quantum` for map pixels. Integers are zigzag varints in
+the URL-safe base64 alphabet, delta-coded. `ids` is front-coded and
+`|`-separated, `names` runs parallel to it, and `group_of` is run-length pairs
+indexing `groups`.
+
+## Bind the data
+
+See the `geo` entry in `artoo docs blocks` and `artoo docs artoo-geo`. The build
+fails when a pack or field the block names is missing, or when no row's `key`
+matches any boundary id.
+
+---
+
 # artoo-controls 0.1.0
 
 *On its own: `artoo docs artoo-controls`*
@@ -1824,6 +1938,108 @@ the kit's `kit.js` instead. Use one renderer per page.
 | class | role |
 |---|---|
 | `mermaid` | a Mermaid source block (`<pre class="mermaid">`); diagrams.js replaces it with the rendered diagram, themed from the kit's tokens |
+
+---
+
+# artoo-geo 0.1.0
+
+*On its own: `artoo docs artoo-geo`*
+
+Boundary maps: tens of thousands of real polygons on a canvas, coloured by a data pack, with search, zoom, and per-group detail, offline.
+
+Boundary maps: real polygons (towns, counties, districts, tracts, other
+countries) on a canvas, coloured by a data pack, offline. Vendored at
+`site/lib/artoo-geo/`; no third-party code. (`artoo-map` is the *code* map.)
+
+Two parts. `artoo geo build` turns boundary files into packs; the `geo` block
+binds a pack to your data. `artoo docs geo` covers the build and the block.
+
+## Declaring a map
+
+```markdown
+::: geo #map base=GEO_BASE data=OPP rows=towns
+detail=GEO_DETAIL_{group} key=g name=n color=k outline=states select=group
+tooltip=n,s:State,p:Population noun=towns fallback=towns-table
+zero | No outlet located | chart-1
+thin | One outlet | chart-2
+held-uncertain | Held back: uncertain | chart-5 off
+:::
+```
+
+`base=` and `data=` go on the fence line. Every other attribute may go there or
+on body lines. A body line holding `|` is a category: `value | Label | colour`,
+in legend order, with `off` to start it unchecked. `layers=k:zero,thin` names
+the same thing without labels. Colours are kit tokens: `chart-1` to `chart-8`,
+`accent`, `success`, `warn`, `danger`, `muted`.
+
+For numbers, give `color=` and `domain=low,high` instead. The domain is stated,
+never taken from the data, so two builds of a map stay comparable; values
+outside it take the end colour.
+
+## What the reader gets
+
+- Hover or tap for a tooltip; on narrow screens it sits under the map. With
+  `details`, a panel describes the selected feature (and replaces the tooltip
+  on narrow screens).
+- Click or tap selects. Inside an outline that is not yet open, clicking
+  anywhere but a shown, joined feature opens that area instead.
+- Wheel, pinch, drag, `+`, `−`, reset. At rest a vertical swipe still scrolls
+  the page.
+- Keyboard: the canvas takes arrows, `+`, `-`, `0`, Enter (select the centre)
+  and Escape. Search, legend, area select and buttons are ordinary controls.
+- A live status line: "Showing 68 of 564 towns · New Jersey".
+- `fallback=<id>` links to your own table (a `::: grid #id`); without it the map
+  carries a collapsed table of what is shown, first 500 rows.
+
+Colour is not the only cue: the legend has labels and counts, and the tooltip
+names the category.
+
+## Scripting
+
+The figure's mount (`<block id>-geo`) emits `geo:select`, which bubbles:
+
+```js
+document.addEventListener("geo:select", (e) => {
+  const { id, row, name, group } = e.detail;   // row is null if unjoined
+});
+```
+
+`ArtooGeo.create(mount, config)` is what the block calls; the instance is also
+at `mount.artooGeo`, with `setGroup(id)`, `focusFeature(feature)`, `reset()`,
+`zoomBy(factor)` and `byId`.
+
+## Limits
+
+- Mapped features under 2.5 screen px are drawn as small squares so they can be
+  seen and clicked; their area then says nothing.
+- The outline layer is only as fine as the file you gave it, and is not stitched
+  to the features' own edges, so the two can part visibly when zoomed far in.
+- `mercator` and `equirectangular` do not handle a layer crossing the
+  antimeridian.
+
+## Class vocabulary
+
+| class | role |
+|---|---|
+| `geo` | the map figure; the `geo` block writes it and ArtooGeo fills it |
+| `geo-toolbar` | row above the map holding the search box and the group select |
+| `geo-search` | feature search: a text input with a keyboard-operable result list |
+| `geo-results` | the search result listbox |
+| `geo-group` | the group (e.g. state) select and its label |
+| `geo-legend` | category toggles with counts, or the sequential scale |
+| `geo-key` | one legend entry: checkbox, swatch, label, count |
+| `geo-swatch` | the colour chip beside a legend label |
+| `geo-ramp` | the gradient bar of a sequential scale, between its domain ends |
+| `geo-stage` | positioning context for the canvas, zoom buttons, and tooltip |
+| `geo-canvas` | the drawing surface; focusable, and pans and zooms from the keyboard |
+| `geo-zoom` | the zoom in, zoom out, and reset buttons |
+| `geo-tip` | the tooltip; floats on wide screens, sits under the map on narrow ones |
+| `geo-status` | live count of what is shown, announced to screen readers |
+| `geo-details` | the optional panel describing the selected feature |
+| `geo-table` | the generated table fallback, used when no fallback= table is named |
+| `geo-note` | a message when the map cannot draw |
+
+artoo-geo owns `geo-`. A class starting with one of those that the vendored stylesheet does not define is a guess, and `artoo build` reports it with the nearest real class. Your own classes belong outside those prefixes.
 
 ---
 

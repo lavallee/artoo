@@ -1,0 +1,69 @@
+{
+  "base": {
+    "bytes": 2455,
+    "features": 14,
+    "global": "GEO_BASE",
+    "json": "base.json",
+    "points": 315,
+    "script": "base.js",
+    "script_bytes": 2541
+  },
+  "detail": {
+    "EM": {
+      "bytes": 1329,
+      "features": 7,
+      "global": "GEO_DETAIL_EM",
+      "json": "detail-EM.json",
+      "points": 181,
+      "script": "detail-EM.js",
+      "script_bytes": 1420
+    },
+    "WM": {
+      "bytes": 1188,
+      "features": 7,
+      "global": "GEO_DETAIL_WM",
+      "json": "detail-WM.json",
+      "points": 160,
+      "script": "detail-WM.js",
+      "script_bytes": 1279
+    }
+  },
+  "dropped": {
+    "count": 0,
+    "ids": [],
+    "outline": [],
+    "outlying_parts": 0
+  },
+  "fields": {
+    "group": "state",
+    "id": "id",
+    "name": "name"
+  },
+  "format": "artoo-geo-manifest/1",
+  "height": 511.0,
+  "inputs": [
+    {
+      "features_read": 14,
+      "file": "towns.geojson",
+      "sha256": "f7ddb1005acf5e99013ba4231812e8b8a347d480ed75e60a12e835b8d45d9901"
+    },
+    {
+      "features_read": 2,
+      "file": "states.geojson",
+      "role": "outline",
+      "sha256": "534f051046f8559fa3baa4b80f4b6aaf6768876ad31351293a2fd495a640ef77"
+    }
+  ],
+  "keep": null,
+  "outline": {
+    "features": 2,
+    "name": "states",
+    "points": 155
+  },
+  "projection": "mercator",
+  "tolerance": {
+    "base": 0.5,
+    "detail": 0.02
+  },
+  "width": 960.0
+}

@@ -24,3 +24,7 @@ Use `artoo-controls` for recurring search/filter/download behavior and
 `artoo-grid` for dense analytical tables. Neither owns the data preparation;
 build commands can refresh `work/items.json` first, then the packer publishes
 the exact result.
+
+Boundary geometry is the exception: `artoo geo build` writes its packs into the
+site itself (see `artoo docs geo`), and the rows a map is coloured by stay an
+ordinary `[[data]]` pack.

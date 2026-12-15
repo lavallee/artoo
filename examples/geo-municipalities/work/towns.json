@@ -1,0 +1,68 @@
+{
+ "towns": [
+  {
+   "id": "WM001",
+   "name": "Alder Fork",
+   "state": "WM",
+   "supply": "zero",
+   "population": 5200,
+   "demand": 81.4
+  },
+  {
+   "id": "WM002",
+   "name": "Bramble",
+   "state": "WM",
+   "supply": "thin",
+   "population": 6570,
+   "demand": 88.4
+  },
+  {
+   "id": "EM005",
+   "name": "Ember Vale",
+   "state": "EM",
+   "supply": "zero",
+   "population": 10680,
+   "demand": 92.4
+  },
+  {
+   "id": "EM006",
+   "name": "Fenwick Cross",
+   "state": "EM",
+   "supply": "held",
+   "population": 12050,
+   "demand": 82.4
+  },
+  {
+   "id": "WM009",
+   "name": "Ibis Landing",
+   "state": "WM",
+   "supply": "thin",
+   "population": 16160,
+   "demand": 86.4
+  },
+  {
+   "id": "EM011",
+   "name": "Kettle Run",
+   "state": "EM",
+   "supply": "zero",
+   "population": 18900,
+   "demand": 83.4
+  },
+  {
+   "id": "WM013",
+   "name": "Mote Borough",
+   "state": "WM",
+   "supply": "thin",
+   "population": 21640,
+   "demand": 97.4
+  },
+  {
+   "id": "EM014",
+   "name": "Narrows",
+   "state": "EM",
+   "supply": "held",
+   "population": 23010,
+   "demand": 87.4
+  }
+ ]
+}

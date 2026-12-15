@@ -87,6 +87,7 @@ class Context:
     source: str = "content.md"
     data_packs: list[dict] = field(default_factory=list)
     artifact_dir: object = None  # Path; untyped to keep this module import-light
+    site_dir: object = None  # Path, for blocks bound to files a build step put in the site
     poster_exists: Callable[[str], bool] | None = None
     diagnostics: list[str] = field(default_factory=list)
     libraries: list[str] = field(default_factory=list)

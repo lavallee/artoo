@@ -6,6 +6,15 @@ All notable changes to artoo are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Boundary maps (`artoo geo build`, `artoo-geo` 0.1.0, `::: geo`):** zipped
+  shapefiles or GeoJSON become deterministic, `file://`-safe topology packs
+  (shared borders, `albers-usa` / `mercator` / `equirectangular`, per-group
+  detail), and a Markdown block draws them on a canvas joined to a `[[data]]`
+  pack by id, with build-time checks for missing packs, fields and joins. See
+  `artoo docs geo`.
+
 ## [0.13.0] — 2026-12-13
 
 ### Added

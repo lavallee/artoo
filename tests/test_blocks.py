@@ -6,6 +6,8 @@ import json
 
 import pytest
 
+from test_geo import build_example_packs
+
 from artoo import blocks, build, content, libraries, manifest
 from artoo.generators.notebook_report import markdown
 
@@ -163,6 +165,9 @@ def test_every_example_renders_cleanly_with_only_vendored_vocabulary(tmp_path, n
     rows = [{"id": 1, "name": "a", "county": "c", "hhi": 1, "prof": 0.5}]
     m = _artifact(tmp_path, f"# Demo\n\n{block.example}\n", rows=rows)
     m.data_packs[0]["global"] = "DISTRICTS"
+    if block.library == "artoo-geo":
+        # A map is bound to built boundary packs as well as to rows.
+        build_example_packs(tmp_path, m)
     m.save()
     m = manifest.load(tmp_path)
     rendered = content.render(m)

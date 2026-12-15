@@ -38,6 +38,7 @@ AUTHORED = {
     "edit": "Editing pages in place with `artoo edit`, and the source map behind it.",
     "generators": "Plugin generators, worker tiers, and the two built in.",
     "code-maps": "Evidence-bearing repository graphs, bounded questions, and interactive views.",
+    "geo": "Boundary maps: `artoo geo build`, its packs, and the `geo` block.",
 }
 
 

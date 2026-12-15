@@ -8,11 +8,11 @@ and the manifest records name, version, and a content hash. From the hash,
 ``update`` re-vendors deliberately.
 
 Libraries resolve from the ``artoo.libraries`` entry-point group; external
-libraries live in their own repos/packages. Artoo ships six built-ins:
+libraries live in their own repos/packages. Artoo ships seven built-ins:
 ``artoo-kit`` for the accessible foundation, ``artoo-controls`` for explorers,
 ``artoo-deck`` for presentations, ``artoo-grid`` for dense comparisons,
-``artoo-map`` for evidence-bearing code maps, and ``artoo-diagrams`` for
-Mermaid-syntax diagrams. One-off assets are vendored from
+``artoo-map`` for evidence-bearing code maps, ``artoo-geo`` for boundary maps,
+and ``artoo-diagrams`` for Mermaid-syntax diagrams. One-off assets are vendored from
 a URL and recorded with a pinned hash.
 """
 
@@ -82,6 +82,7 @@ def _builtin() -> dict[str, Library]:
     from .controls import library as controls
     from .deck import library as deck
     from .diagrams import library as diagrams
+    from .geo import library as geo
     from .grid import library as grid
     from .kit import library as kit
     from .map import library as code_map
@@ -93,6 +94,7 @@ def _builtin() -> dict[str, Library]:
         grid.name: grid,
         code_map.name: code_map,
         diagrams.name: diagrams,
+        geo.name: geo,
     }
 
 

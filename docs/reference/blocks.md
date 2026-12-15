@@ -252,6 +252,43 @@ prof | Proficient | percent heat decimals=1
 :::
 ```
 
+### `geo`
+
+A boundary map from `artoo geo build` packs, coloured by a [[data]] pack joined on id. Attributes may continue on body lines; a `value | Label | colour` body line names a category (`off` starts it unchecked). Fields, packs, and the join are checked at build time.
+
+From `artoo-geo`. Body: one item per line.
+
+| attribute | meaning |
+|---|---|
+| `base` | global of the base boundary pack (required) |
+| `data` | the [[data]] pack's global name (required) |
+| `detail` | global pattern of the detail packs, containing {group} |
+| `packs` | site directory `artoo geo build` wrote to (default geo) |
+| `rows` | dotted key of the row array inside the data pack |
+| `key` | row field holding the feature id (default id) |
+| `name` | row field holding the display name |
+| `color` | row field to colour by: categories, or numbers with domain= |
+| `layers` | field:value,value… the categories, in legend order |
+| `domain` | low,high of a sequential numeric scale |
+| `legend` | accepted; a coloured map always draws its legend (flag) |
+| `outline` | outline layer in the base pack to draw, e.g. states |
+| `tooltip` | field or field:Label, comma separated |
+| `select` | `group`: offer a group select (e.g. a state) (one of `group`) |
+| `details` | show a panel describing the selected feature (flag) |
+| `noun` | what a feature is, for the status line, e.g. towns |
+| `fallback` | id of a table on the page holding the same data |
+| `caption` | figure caption under the map |
+
+```markdown
+::: geo base=GEO_BASE data=OPP rows=towns
+detail=GEO_DETAIL_{group} key=g name=n color=k outline=states select=group
+tooltip=n,s,p:Population noun=towns fallback=towns-table
+zero | No outlet located | chart-1
+thin | One outlet | chart-2
+held | Held back | chart-5 off
+:::
+```
+
 ### `html`
 
 Raw HTML, copied verbatim — for the figure that carries the argument, or an interaction no block covers. Use kit classes and tokens (`var(--accent)`); the class check, verify, the design lint and the browser checks still apply.
