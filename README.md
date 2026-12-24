@@ -414,6 +414,12 @@ v0.12.1 — alpha. The manifest format, CLI surface, and plugin entry points
 are still evolving before 1.0. See [DESIGN.md](DESIGN.md) for the
 architecture and [CHANGELOG.md](CHANGELOG.md) (or GitHub Releases) for history.
 
+## Credits
+
+Diagrams that say what they show follow [open-diagram](https://github.com/lukendeasy/open-diagram) by
+[Luke Deasy](https://github.com/lukendeasy) (MIT), where every picture carries a plain-words description built from its own data.
+That is why `artoo verify` asks for `accDescr:` and why code maps write their own. The idea is open-diagram's; artoo's code is its own.
+
 ## Development
 
 ```bash
