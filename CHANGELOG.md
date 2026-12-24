@@ -6,6 +6,9 @@ All notable changes to artoo are documented here. The format follows
 
 ## [Unreleased]
 
+### Documentation
+- README has a Credits section naming the projects whose ideas artoo uses, and what came from each.
+
 ## [0.14.0] — 2026-12-14
 
 ### Added
