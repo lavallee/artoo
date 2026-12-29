@@ -1,8 +1,8 @@
 {
  "product": "artoo",
  "version": "0.10.1",
- "updated": "2026-11-07",
- "note": "The full feature list. scripts/build-features.py renders it to site/landing/site/features.html; keep it in step with CHANGELOG.md.",
+ "updated": "2026-12-29",
+ "note": "What artoo does, grouped. scripts/build-features.py renders it to site/landing/site/features.html; keep it in step with CHANGELOG.md. Entries added after `version` were checked against the changelog and code through 0.14.0; the older part is not claimed to be exhaustive.",
  "groups": [
   {
    "id": "artifacts",
@@ -147,6 +147,14 @@
    "who": "author"
   },
   {
+   "group": "writing",
+   "name": "Collection labels",
+   "summary": "A short name for a page in collection navigation, breadcrumbs and previous/next links, so its heading can stay long.",
+   "cli": "label:",
+   "since": "0.11.0",
+   "docs": "reference/manifest.md"
+  },
+  {
    "id": "blocks",
    "group": "writing",
    "name": "Blocks",
@@ -181,6 +189,13 @@
    "since": "0.7.0",
    "docs": "reference/artoo-diagrams.md",
    "who": "author"
+  },
+  {
+   "group": "writing",
+   "name": "Boundary maps",
+   "summary": "::: geo draws a map on a canvas, joined to a data pack by id, with missing packs, fields and joins caught at build time.",
+   "since": "0.14.0",
+   "docs": "reference/geo.md"
   },
   {
    "id": "looks",
@@ -247,6 +262,13 @@
    "who": "author"
   },
   {
+   "group": "libraries",
+   "name": "artoo-geo",
+   "summary": "The boundary-map library behind the geo block. Nothing is fetched when the page is viewed.",
+   "since": "0.14.0",
+   "docs": "reference/artoo-geo.md"
+  },
+  {
    "id": "vendoring",
    "group": "libraries",
    "name": "Vendored, pinned, offline",
@@ -267,6 +289,14 @@
    "who": "author"
   },
   {
+   "group": "data",
+   "name": "Boundary packs",
+   "summary": "Zipped shapefiles or GeoJSON become offline map packs with shared borders, a choice of projection and more detail per group.",
+   "cli": "geo build",
+   "since": "0.14.0",
+   "docs": "reference/geo.md"
+  },
+  {
    "id": "evidence",
    "group": "data",
    "name": "Evidence and provenance",
@@ -274,6 +304,14 @@
    "since": "0.5.0",
    "docs": "reference/provenance.md",
    "who": "author"
+  },
+  {
+   "group": "data",
+   "name": "Provenance drawer",
+   "summary": "Pages rendered from Markdown carry a small drawer saying when they were built, from which revision and sources, and with which command.",
+   "cli": "[content] provenance_drawer",
+   "since": "0.12.1",
+   "docs": "reference/provenance.md"
   },
   {
    "id": "flip",
@@ -284,6 +322,14 @@
    "since": "0.2.0",
    "docs": "reference/provenance.md",
    "who": "author"
+  },
+  {
+   "group": "data",
+   "name": "Private evidence",
+   "summary": "Keep the notebook out of the published site, and see which sources and claims back each rendered block.",
+   "cli": "[research] publish · evidence",
+   "since": "0.11.0",
+   "docs": "reference/edit.md"
   },
   {
    "id": "vizier",
@@ -313,6 +359,21 @@
    "since": "0.2.0",
    "docs": "reference/verify.md",
    "who": "author"
+  },
+  {
+   "group": "checking",
+   "name": "Diagram descriptions",
+   "summary": "A warning for any Mermaid diagram without a plain-words description for screen readers.",
+   "since": "0.12.0",
+   "docs": "reference/artoo-diagrams.md"
+  },
+  {
+   "group": "checking",
+   "name": "Allowed remote origins",
+   "summary": "Name the outside origins a page may load on purpose, such as analytics; every other remote dependency still fails.",
+   "cli": "[verify] allow_remote",
+   "since": "0.13.0",
+   "docs": "reference/manifest.md"
   },
   {
    "id": "class-check",
@@ -372,6 +433,38 @@
    "who": "author"
   },
   {
+   "group": "review",
+   "name": "Edit in place",
+   "summary": "Opens the pages for editing in the browser with Copycat, a separate install; saves go back to the source files.",
+   "cli": "edit",
+   "since": "0.11.0",
+   "docs": "reference/edit.md"
+  },
+  {
+   "group": "review",
+   "name": "Edit a deck",
+   "summary": "An HTML deck is edited on the slide itself: text, slide order, acts and speaker notes.",
+   "cli": "edit",
+   "since": "0.12.1",
+   "docs": "reference/edit.md"
+  },
+  {
+   "group": "review",
+   "name": "Live editing",
+   "summary": "Opens pages in Copycat's live mode.",
+   "cli": "[edit] live",
+   "since": "0.12.1",
+   "docs": "reference/edit.md"
+  },
+  {
+   "group": "review",
+   "name": "Source maps",
+   "summary": "Records which file and lines each rendered block came from.",
+   "cli": "[content] sourcemap",
+   "since": "0.11.0",
+   "docs": "reference/edit.md"
+  },
+  {
    "id": "state",
    "group": "review",
    "name": "Saved state",
@@ -418,6 +511,14 @@
    "since": "0.5.0",
    "docs": "reference/quickstart.md",
    "who": "agent"
+  },
+  {
+   "group": "agents",
+   "name": "JSON output",
+   "summary": "Status, build and doctor results as JSON for scripts and agents.",
+   "cli": "status --json · build --json · doctor --json",
+   "since": "0.5.0",
+   "docs": "reference/quickstart.md"
   },
   {
    "id": "skill",
@@ -495,6 +596,14 @@
    "since": "0.6.0",
    "docs": "reference/code-maps.md",
    "who": "author"
+  },
+  {
+   "group": "maps",
+   "name": "Maps that describe themselves",
+   "summary": "A Mermaid export starts with a title and a description made from the same parts and links as the picture.",
+   "cli": "map view --format mermaid",
+   "since": "0.12.0",
+   "docs": "reference/code-maps.md"
   }
  ]
 }
