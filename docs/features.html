@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-lf="page" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -16,24 +16,37 @@
 <link rel="stylesheet" href="lib/artoo-kit/base.css">
 <link rel="stylesheet" href="lib/artoo-kit/article.css">
 <link rel="stylesheet" href="lib/artoo-kit/components.css">
+<link rel="stylesheet" href="article-page.css">
+<!-- lf:head -->
+<link rel="icon" type="image/svg+xml" href="lf/favicon.svg">
+<meta property="og:image" content="https://lavallee.github.io/artoo/lf/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lavallee.github.io/artoo/lf/card.png">
+<link rel="stylesheet" href="lf/lyra-shell.css">
+<script src="lf/lyra-shell.js"></script>
+<!-- /lf:head -->
 </head>
 <body>
-<nav class="site-nav">
-  <a class="brand" href="index.html">artoo</a>
-  <button class="nav-toggle" aria-label="Menu">menu</button>
-  <div class="nav-links">
-    <a href="features.html">Features</a>
-    <a href="diagrams.html">Diagrams</a>
-    <a href="https://github.com/lavallee/artoo">GitHub</a>
-    <a href="https://github.com/lavallee/artoo/blob/main/DESIGN.md">Design</a>
-    <a href="https://github.com/lavallee/artoo/blob/main/CHANGELOG.md">Changelog</a>
-    <a href="https://lavallee.github.io/artoo/llms.txt">Reference</a>
+<!-- lf:header -->
+<header class="lf-bar">
+  <div class="lf-wrap">
+   <nav class="lf-nav" aria-label="Primary">
+    <div class="lf-id"><a class="lf-brand" href="index.html"><img src="lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">artoo</span></a> <span class="lf-ver">v0.14.0</span></div>
+    <div class="lf-links">
+      <a href="features.html" aria-current="page">Demo</a>
+      <a href="diagrams.html">Guide</a>
+      <a href="vs-quarto.html">Compare</a>
+      <a href="https://github.com/lavallee/artoo">GitHub</a>
+    </div>
+    <button type="button" class="lf-theme" aria-label="Switch between light and dark">Dark</button>
+   </nav>
   </div>
-  <button data-theme-toggle class="nav-toggle" style="display:block;margin-left:auto" aria-label="Toggle theme">theme</button>
-</nav>
+</header>
+<!-- /lf:header -->
 <main class="article">
   <header class="article-header">
-    <div class="article-kicker">Reference</div>
     <h1 class="article-title">Features</h1>
     <p class="article-dek">Everything artoo 0.10.1 does: how you reach it, and when it arrived.</p>
   </header>
@@ -59,6 +72,23 @@
 <div class="article-table" role="region" tabindex="0" aria-label="Table"><table><thead><tr><th scope="col">Feature</th><th scope="col">What it does</th><th scope="col">How</th><th scope="col" class="numeric">Since</th></tr></thead><tbody><tr><td><a href="https://lavallee.github.io/artoo/reference/code-maps.md">Code graphs</a></td><td>artoo map build records a repository's structure with evidence: source coordinates, truth classes, receipts.</td><td><code>map build</code></td><td class="numeric">0.6.0</td></tr><tr><td><a href="https://lavallee.github.io/artoo/reference/code-maps.md">Ask the graph</a></td><td>view, why, path and context answer bounded questions about a codebase, with the evidence behind each answer.</td><td><code>map view</code> · <code>why</code> · <code>path</code> · <code>context</code></td><td class="numeric">0.6.0</td></tr><tr><td><a href="https://lavallee.github.io/artoo/reference/code-maps.md">Exports</a></td><td>Mermaid, JSON and SVG views of the same selection; Mermaid is an export, not the source of truth.</td><td><code>map view --format</code></td><td class="numeric">0.6.0</td></tr></tbody></table></div>
 <p><em>48 features, from <code>site/landing/work/features.json</code>. The <a href="https://github.com/lavallee/artoo/blob/main/CHANGELOG.md">changelog</a> has the detail.</em></p>
 </main>
-<script src="lib/artoo-kit/kit.js"></script>
+<!-- lf:footer -->
+<footer class="lf-foot">
+ <div class="lf-wrap">
+  <div class="lf-foot-top">
+   <a class="lf-brand lf-id" href="https://lyra-forge.com/open-source/"><img src="lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">Lyra Forge open source</span></a>
+   <div class="lf-project"><a href="https://github.com/lavallee/artoo">Source</a><a href="https://pypi.org/project/artoo-artifacts/">PyPI</a><a href="https://github.com/lavallee/artoo/blob/main/CHANGELOG.md">Changelog</a><a href="https://raw.githubusercontent.com/lavallee/artoo/main/llms.txt">llms.txt</a><a href="https://github.com/lavallee/artoo/blob/main/LICENSE">MIT license</a></div>
+  </div>
+  <nav class="lf-family" aria-label="Lyra Forge open-source tools">
+   <div><h2>Collaborate</h2><ul><li><a href="https://lavallee.github.io/toucan/">toucan</a></li><li><a href="https://lavallee.github.io/leyline/">leyline</a></li><li><a href="https://lavallee.github.io/artoo/" aria-current="page">artoo</a></li><li><a href="https://lavallee.github.io/vizier/">vizier</a></li><li><a href="https://lavallee.github.io/des/">des</a></li></ul></div>
+   <div><h2>Research &amp; data</h2><ul><li><a href="https://lavallee.github.io/flip/">flip</a></li><li><a href="https://lavallee.github.io/flip-genealogy/">flip-genealogy</a></li><li><a href="https://kickstand.fyi/">kickstand</a></li></ul></div>
+   <div><h2>Work &amp; knowledge</h2><ul><li><a href="https://lavallee.github.io/daymark/">daymark</a></li><li><a href="https://lavallee.github.io/eno/">eno</a></li></ul></div>
+   <div><h2>Agent skills</h2><ul><li><a href="https://lavallee.github.io/spindle/">spindle</a></li><li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li></ul></div>
+   <div><h2>Infrastructure</h2><ul><li><a href="https://lavallee.github.io/somm/">somm</a></li><li><a href="https://lavallee.github.io/gipper/">gipper</a></li><li><a href="https://lavallee.github.io/milton/">milton</a></li><li><a href="https://lavallee.github.io/chip/">chip</a></li></ul></div>
+  </nav>
+  <div class="lf-foot-meta"><span>artoo is made by <a href="https://lavallee.github.io/">Marc Lavallee</a> at <a href="https://lyra-forge.com/">Lyra Forge</a>.</span><a href="https://github.com/lyra-forge/marketplace">Plugins for Claude Code and Codex</a></div>
+ </div>
+</footer>
+<!-- /lf:footer -->
 </body>
 </html>

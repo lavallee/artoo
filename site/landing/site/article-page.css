@@ -1,0 +1,22 @@
+/* Article pages inside the shared Lyra Forge shell: the text starts on the
+   logo's left edge, and tables and figures may run to the right edge. */
+.article {
+  max-width: calc(var(--lf-max) + 2 * var(--lf-pad));
+  margin: 0 auto;
+  padding: 0 var(--lf-pad) var(--sp-16);
+}
+@media (min-width: 941px) {
+  .article {
+    grid-template-columns:
+      [full-start breakout-start prose-start] minmax(0, var(--measure)) [prose-end]
+      4rem minmax(0, 18rem) [margin-end]
+      minmax(0, 1fr) [breakout-end full-end];
+  }
+  .article > :is(pre, table, .terminal) { grid-column: prose-start / margin-end; }
+  .article > .article-table { grid-column: full; }
+}
+@media (max-width: 940px) {
+  .article { padding: 0 var(--lf-pad) var(--sp-12); }
+}
+.article-header { margin: var(--sp-12) 0 var(--sp-8); }
+.article-title { text-wrap: balance; }

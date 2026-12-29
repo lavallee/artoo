@@ -19,14 +19,9 @@
 <meta property="og:url" content="https://lavallee.github.io/artoo/">
 <meta property="og:title" content="artoo — Explanations as real pages, not markdown dumps.">
 <meta property="og:description" content="Self-contained HTML mini-sites that pair presentation with research provenance. Zero CDN deps, offline file:// output, built-in Provenance Drawer.">
-<meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="artoo — Explanations as real pages, not markdown dumps.">
 <meta name="twitter:description" content="Self-contained HTML mini-sites that pair presentation with research provenance. Zero CDN deps, offline file:// output, built-in Provenance Drawer.">
-<link rel="icon" type="image/svg+xml" href="lyra-forge-favicon.svg">
 <link rel="stylesheet" href="admiralty-oss.css">
-<script>
-try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement.dataset.theme = "dark"; } catch (e) {}
-</script>
 <style>
   .art-pills {
     display: inline-flex;
@@ -119,6 +114,8 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
   }
   .art-code .c { color: var(--mist); }
   .art-code .p { color: var(--sounding); user-select: none; }
+/* Reading text stays at 75ch; tables and panels use the full width. */
+.adm-main :is(p, .adm-source) { max-width: 75ch; }
 </style>
 <style data-artoo-provenance-drawer-style>
 .artoo-drawer {
@@ -216,31 +213,39 @@ try { if (localStorage.getItem("adm-theme") === "dark") document.documentElement
   .artoo-drawer { display: none; }
 }
 </style>
+<!-- lf:head -->
+<link rel="icon" type="image/svg+xml" href="lf/favicon.svg">
+<meta property="og:image" content="https://lavallee.github.io/artoo/lf/card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://lavallee.github.io/artoo/lf/card.png">
+<link rel="stylesheet" href="lf/lyra-shell.css">
+<script src="lf/lyra-shell.js"></script>
+<!-- /lf:head -->
 </head>
 <body>
+<!-- lf:header -->
+<header class="lf-bar">
+  <div class="lf-wrap">
+   <nav class="lf-nav" aria-label="Primary">
+    <div class="lf-id"><a class="lf-brand" href="index.html"><img src="lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">artoo</span></a> <span class="lf-ver">v0.14.0</span></div>
+    <div class="lf-links">
+      <a href="features.html">Demo</a>
+      <a href="diagrams.html">Guide</a>
+      <a href="vs-quarto.html">Compare</a>
+      <a href="https://github.com/lavallee/artoo">GitHub</a>
+    </div>
+    <button type="button" class="lf-theme" aria-label="Switch between light and dark">Dark</button>
+   </nav>
+  </div>
+</header>
+<!-- /lf:header -->
 
 <div class="adm-hero-band">
   <div class="adm-wrap">
-    <header class="adm-nav">
-      <a class="adm-brand" href="./">
-        <img src="lyra-forge-favicon.svg" width="24" height="24" alt="" aria-hidden="true">
-        <span class="adm-brand-name">artoo</span>
-        <span class="adm-ver">v0.14.0</span>
-      </a>
-      <nav class="adm-nav-links" aria-label="Primary">
-        <a href="#gallery">gallery</a>
-        <a href="#does">what it does</a>
-        <a href="#compare">compare</a>
-        <a href="vs-quarto.html">vs. Quarto</a>
-        <a href="features.html">features</a>
-        <a href="diagrams.html">diagrams</a>
-        <a href="https://github.com/lavallee/artoo" rel="noopener">GitHub</a>
-        <button type="button" class="adm-theme-btn" id="theme-toggle" aria-pressed="false">Night Watch</button>
-      </nav>
-    </header>
 
     <section class="adm-hero">
-      <p class="adm-eyebrow">Lyra Forge · Artifact Generator &amp; Manager</p>
       <h1>Explanations as real pages, not markdown dumps.</h1>
       <p class="adm-lede">
         artoo generates and manages <em>artifacts</em>: self-contained HTML
@@ -494,32 +499,6 @@ $ artoo deploy site/my-report     # GitHub Pages (/docs, workflow, branch) or ss
   </section>
 </main>
 
-<footer class="adm-footer">
-  <div class="adm-wrap">
-    <div class="adm-footer-top">
-      <a class="adm-footer-brand" href="https://lyra-forge.com" rel="noopener">
-        <img src="lyra-forge-favicon.svg" width="22" height="22" alt="" aria-hidden="true">
-        <span>Lyra Forge OSS</span>
-      </a>
-      <ul class="adm-siblings" aria-label="Lyra Forge Tier 1 OSS tools">
-        <li><a href="https://lavallee.github.io/somm/">somm</a></li>
-        <li><a href="https://lavallee.github.io/milton/">milton</a></li>
-        <li><a href="https://lavallee.github.io/vizier/">vizier</a></li>
-        <li><a href="https://lavallee.github.io/artoo/" aria-current="page">artoo</a></li>
-        <li><a href="https://lavallee.github.io/daymark/">daymark</a></li>
-        <li><a href="https://lavallee.github.io/spindle/">spindle</a></li>
-        <li><a href="https://lavallee.github.io/toucan/">toucan</a></li>
-        <li><a href="https://lavallee.github.io/flip/">flip</a></li>
-        <li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li>
-        <li><a href="https://lavallee.github.io/leyline/">leyline</a></li>
-      </ul>
-    </div>
-    <div class="adm-footer-meta">
-      <span>artoo v0.14.0 · MIT license · built with artoo (<code>artoo-landing</code>) · <a href="https://github.com/lavallee/artoo" rel="noopener">GitHub</a> · <a href="https://pypi.org/project/artoo-artifacts/" rel="noopener">PyPI</a> · <a href="https://github.com/lavallee/artoo/blob/main/CHANGELOG.md" rel="noopener">changelog</a> · <a href="https://lavallee.github.io/artoo/llms.txt">llms.txt</a></span>
-      <span><a href="https://lyra-forge.com" rel="noopener">lyra-forge.com</a> · <a href="https://lavallee.github.io/" rel="noopener">lavallee.github.io</a></span>
-    </div>
-  </div>
-</footer>
 
 <details class="artoo-drawer no-print" data-artoo-provenance-drawer>
   <summary class="artoo-drawer__pill">Provenance · built with artoo</summary>
@@ -538,27 +517,6 @@ $ artoo deploy site/my-report     # GitHub Pages (/docs, workflow, branch) or ss
 <script>
 (() => {
   "use strict";
-  const themeBtn = document.getElementById("theme-toggle");
-  function syncThemeBtn() {
-    const dark = document.documentElement.dataset.theme === "dark";
-    if (!themeBtn) return;
-    themeBtn.textContent = dark ? "Day Watch" : "Night Watch";
-    themeBtn.setAttribute("aria-pressed", String(dark));
-  }
-  syncThemeBtn();
-  if (themeBtn) {
-    themeBtn.addEventListener("click", () => {
-      const dark = document.documentElement.dataset.theme === "dark";
-      if (dark) {
-        delete document.documentElement.dataset.theme;
-        try { localStorage.setItem("adm-theme", "light"); } catch (e) {}
-      } else {
-        document.documentElement.dataset.theme = "dark";
-        try { localStorage.setItem("adm-theme", "dark"); } catch (e) {}
-      }
-      syncThemeBtn();
-    });
-  }
 
   const cmdEl = document.getElementById("hero-cmd");
   const copyBtn = document.getElementById("hero-copy");
@@ -598,5 +556,23 @@ $ artoo deploy site/my-report     # GitHub Pages (/docs, workflow, branch) or ss
   }
 })();
 </script>
+<!-- lf:footer -->
+<footer class="lf-foot">
+ <div class="lf-wrap">
+  <div class="lf-foot-top">
+   <a class="lf-brand lf-id" href="https://lyra-forge.com/open-source/"><img src="lf/mark.svg" alt="" width="25" height="34"><span class="lf-name">Lyra Forge open source</span></a>
+   <div class="lf-project"><a href="https://github.com/lavallee/artoo">Source</a><a href="https://pypi.org/project/artoo-artifacts/">PyPI</a><a href="https://github.com/lavallee/artoo/blob/main/CHANGELOG.md">Changelog</a><a href="https://raw.githubusercontent.com/lavallee/artoo/main/llms.txt">llms.txt</a><a href="https://github.com/lavallee/artoo/blob/main/LICENSE">MIT license</a></div>
+  </div>
+  <nav class="lf-family" aria-label="Lyra Forge open-source tools">
+   <div><h2>Collaborate</h2><ul><li><a href="https://lavallee.github.io/toucan/">toucan</a></li><li><a href="https://lavallee.github.io/leyline/">leyline</a></li><li><a href="https://lavallee.github.io/artoo/" aria-current="page">artoo</a></li><li><a href="https://lavallee.github.io/vizier/">vizier</a></li><li><a href="https://lavallee.github.io/des/">des</a></li></ul></div>
+   <div><h2>Research &amp; data</h2><ul><li><a href="https://lavallee.github.io/flip/">flip</a></li><li><a href="https://lavallee.github.io/flip-genealogy/">flip-genealogy</a></li><li><a href="https://kickstand.fyi/">kickstand</a></li></ul></div>
+   <div><h2>Work &amp; knowledge</h2><ul><li><a href="https://lavallee.github.io/daymark/">daymark</a></li><li><a href="https://lavallee.github.io/eno/">eno</a></li></ul></div>
+   <div><h2>Agent skills</h2><ul><li><a href="https://lavallee.github.io/spindle/">spindle</a></li><li><a href="https://lavallee.github.io/yoinker/">yoinker</a></li></ul></div>
+   <div><h2>Infrastructure</h2><ul><li><a href="https://lavallee.github.io/somm/">somm</a></li><li><a href="https://lavallee.github.io/gipper/">gipper</a></li><li><a href="https://lavallee.github.io/milton/">milton</a></li><li><a href="https://lavallee.github.io/chip/">chip</a></li></ul></div>
+  </nav>
+  <div class="lf-foot-meta"><span>artoo is made by <a href="https://lavallee.github.io/">Marc Lavallee</a> at <a href="https://lyra-forge.com/">Lyra Forge</a>.</span><a href="https://github.com/lyra-forge/marketplace">Plugins for Claude Code and Codex</a></div>
+ </div>
+</footer>
+<!-- /lf:footer -->
 </body>
 </html>
