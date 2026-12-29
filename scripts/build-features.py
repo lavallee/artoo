@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Render the landing site's Features page from site/landing/work/features.json.
 
-The JSON is the source: everything artoo does, grouped, with how you reach it and the release it arrived in. Other
+The JSON is the source: what artoo does, grouped, with how you reach it and the release it arrived in. Other
 tools can read it too. The page is rendered with artoo's own Markdown converter, so its tables get the kit's scroll
-region and wrapping code, and wrapped in the landing page's shell.
+region and wrapping code. Everything outside <main>, including the shared Lyra Forge header and footer that
+estate_sync.py (lavallee/kit) writes between the `lf:` markers, is kept as it is in features.html.
 
     uv run python scripts/build-features.py      (then: cd site/landing && uv run artoo build .)
 """
@@ -46,25 +47,22 @@ md.append(f"*{len(data['features'])} features, from `site/landing/work/features.
 body = markdown.to_html("\n".join(md))
 body = re.sub(r"<h2>(.*?)</h2>", lambda m: f'<h2 id="{re.sub(r"[^a-z0-9]+", "-", m.group(1).lower()).strip("-")}">{m.group(1)}</h2>', body)
 
-index = (LANDING / "site" / "index.html").read_text(encoding="utf-8")
-head = index[: index.index("<main")]
+target = LANDING / "site" / "features.html"
+current = target.read_text(encoding="utf-8")
+head = current[: current.index("<main")]
+tail = current[current.index("</main>") + len("</main>"):]
 head = re.sub(r"<title>.*?</title>", "<title>Features — artoo</title>", head, count=1)
 head = re.sub(r'<meta name="description" content="[^"]*">',
-              f'<meta name="description" content="Everything artoo {data["version"]} does, in one list.">', head, count=1)
+              '<meta name="description" content="What artoo does, how you reach each feature, and the release it arrived in.">', head, count=1)
 toc = "".join(f'<li><a href="#{re.sub(r"[^a-z0-9]+", "-", g["name"].lower()).strip("-")}">{html.escape(g["name"])}</a></li>'
               for g in data["groups"])
 page = f"""{head}<main class="article">
   <header class="article-header">
-    <div class="article-kicker">Reference</div>
     <h1 class="article-title">Features</h1>
-    <p class="article-dek">Everything artoo {html.escape(data["version"])} does: how you reach it, and when it arrived.</p>
+    <p class="article-dek">What artoo does: how you reach each feature, and when it arrived.</p>
   </header>
   <nav class="toc" aria-label="Groups"><ol>{toc}</ol></nav>
 {body}
-</main>
-<script src="lib/artoo-kit/kit.js"></script>
-</body>
-</html>
-"""
-(LANDING / "site" / "features.html").write_text(page, encoding="utf-8")
+</main>{tail}"""
+target.write_text(page, encoding="utf-8")
 print(f"features.html: {len(data['features'])} features in {len(data['groups'])} groups")
